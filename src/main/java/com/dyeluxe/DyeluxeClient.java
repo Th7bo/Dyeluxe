@@ -16,6 +16,7 @@ import com.dyeluxe.hypixel.Hypixel;
 import com.dyeluxe.hypixel.PlayerRank;
 import com.dyeluxe.pirate.HeldChat;
 import com.dyeluxe.pirate.PiratePopup;
+import com.dyeluxe.render.BigItem3D;
 import com.dyeluxe.render.Head3D;
 import com.dyeluxe.render.Item3D;
 import com.dyeluxe.render.Entity3D;
@@ -45,6 +46,7 @@ public class DyeluxeClient implements ClientModInitializer {
 		Head3D.init();
 		Entity3D.init();
 		Item3D.init();
+		BigItem3D.init();
 		RollPipelines.init();
 		CaseOpening.init();
 		DyeluxeScreen.register();

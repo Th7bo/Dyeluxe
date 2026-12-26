@@ -1,17 +1,25 @@
 package com.dyeluxe.pirate.shape;
 
 public record ShapeDetails(double first, double second, double third) {
-	static final ShapeDetails NONE = new ShapeDetails(0, 0, 0);
+	public static final ShapeDetails NONE = new ShapeDetails(0, 0, 0);
 
-	public static ShapeDetails card(double charge, double bulge, double whiteness) {
-		return new ShapeDetails(charge, bulge, whiteness);
+	public static ShapeDetails card(double charge, double bulge) {
+		return new ShapeDetails(charge, bulge, 0);
 	}
 
-	public static ShapeDetails ring(double inner, double outer, double haze) {
-		return new ShapeDetails(inner, outer, haze);
+	public static ShapeDetails ring(double inner, double outer) {
+		return new ShapeDetails(inner, outer, 0);
 	}
 
-	public static ShapeDetails sparkle(double beamLength) {
-		return new ShapeDetails(beamLength, 0, 0);
+	public static ShapeDetails flash(double halfLength) {
+		return new ShapeDetails(halfLength, 0, 0);
+	}
+
+	public static ShapeDetails nameGlow(double halfWidth, double halfHeight) {
+		return new ShapeDetails(halfWidth, halfHeight, 0);
+	}
+
+	public static ShapeDetails streak(double length) {
+		return new ShapeDetails(length, 0, 0);
 	}
 }

@@ -3,11 +3,11 @@
 
 #include <dyeluxe:popup.glsl>
 
-const float SOFT_EDGE = 0.1875;
-const float SOFT_SIDE = 0.6;
+const float FULL_UNTIL = 0.6;
+const float FULL_UNTIL_SIDE = 0.65;
 
 void main() {
-    vec2 fromEdge = 1.0 - abs(place);
-    float opacity = progress(fromEdge.x, 0.0, SOFT_SIDE) * progress(fromEdge.y, 0.0, SOFT_EDGE);
-    show(vec4(BLACK, opacity));
+    float upAndDown = 1.0 - smoothstep(FULL_UNTIL, 1.0, abs(place.y));
+    float sideways = 1.0 - smoothstep(FULL_UNTIL_SIDE, 1.0, abs(place.x));
+    show(vec4(BLACK, upAndDown * sideways));
 }

@@ -1,66 +1,69 @@
 package com.dyeluxe.pirate.layer;
 
-import com.dyeluxe.pirate.timeline.PopupClock;
-import com.dyeluxe.totem.PopMode;
+import com.dyeluxe.pirate.subject.WonItem;
+import com.dyeluxe.pirate.subject.WonItems;
+import com.dyeluxe.pirate.timeline.StageMotion;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import org.joml.Matrix3x2fStack;
+
+import java.util.List;
 
 public final class PopupScene {
 	private static final float SCREEN_HEIGHT = 1080f;
 
-	private final String dyeName;
+	private final WonItems items;
+	private final boolean lootshared;
 	private final PopupFrame frame;
-	private final TitleLayer title;
 	private final BrokenCards broken = new BrokenCards();
+	private CardTable table;
+	private TitleLayer title;
+	private GhostLayer ghost;
 
-	public PopupScene(String dyeName, int dyeColour, boolean lootshared) {
-		this.dyeName = dyeName;
-		frame = new PopupFrame(dyeColour);
-		title = new TitleLayer(dyeName, dyeColour, lootshared);
+	public PopupScene(WonItems items, boolean lootshared) {
+		this.items = items;
+		this.lootshared = lootshared;
+		frame = new PopupFrame(items.colours(), items.pace());
+		layOut();
 	}
 
-	public void draw(GuiGraphicsExtractor graphics, double seconds, PopMode result) {
-		frame.moveTo(seconds, result);
+	public void layOut() {
+		table = new CardTable(items);
+		List<WonItem> kept = items.kept();
+		title = kept.isEmpty() ? null : new TitleLayer(kept, lootshared);
+		List<String> names = kept.stream().map(item -> item.subject().name()).distinct().toList();
+		ghost = names.size() == 1 ? new GhostLayer(names.getFirst()) : null;
+	}
+
+	public void draw(GuiGraphicsExtractor graphics, double seconds) {
+		frame.moveTo(seconds);
+		table.moveTo(frame);
 		Matrix3x2fStack pose = graphics.pose();
 		pose.pushMatrix();
 		pose.translate(graphics.guiWidth() / 2f, 0);
 		float pixel = graphics.guiHeight() / SCREEN_HEIGHT;
 		pose.scale(pixel, pixel);
-		if (result == PopMode.DELETED && seconds >= PopupClock.BREAK) {
-			broken.draw(graphics, frame, dyeName);
-		} else {
-			drawStage(graphics);
-		}
+		if (title != null || frame.sinceBreak < 0) drawStage(graphics);
+		broken.draw(graphics, frame, table.breaking());
 		pose.popMatrix();
 	}
 
 	private void drawStage(GuiGraphicsExtractor graphics) {
-		enterStage(graphics);
-		BackdropLayer.drawRays(graphics, frame);
-		BackdropLayer.drawBand(graphics, frame);
-		title.drawGhost(graphics, frame);
-		WingLayer.draw(graphics, frame, title);
-		CardLayer.drawFlying(graphics, frame);
-		ImpactLayer.drawRing(graphics, frame);
-		CardLayer.drawToken(graphics, frame);
-		HeadLayer.draw(graphics, frame, dyeName);
-		ImpactLayer.drawFlash(graphics, frame);
-		BackdropLayer.drawTitleGlow(graphics, frame);
-		title.drawFound(graphics, frame);
-		title.drawName(graphics, frame);
-		graphics.pose().popMatrix();
-
-		ConfettiLayer.draw(graphics, frame);
-
-		enterStage(graphics);
-		SparkleLayer.draw(graphics, frame);
-		graphics.pose().popMatrix();
-	}
-
-	private void enterStage(GuiGraphicsExtractor graphics) {
 		Matrix3x2fStack pose = graphics.pose();
-		pose.pushMatrix();
-		pose.translate(0, (float) frame.centreY);
-		pose.scale((float) frame.size, (float) frame.size);
+		float size = (float) StageMotion.size(frame.seconds);
+		pose.translate(0, (float) StageMotion.top(frame.seconds));
+		pose.scale(size, size);
+		RayLayer.draw(graphics, frame);
+		if (title != null) {
+			BandLayer.draw(graphics, frame, title);
+			if (ghost != null) ghost.draw(graphics, frame);
+			WingLayer.draw(graphics, frame, title);
+		}
+		CardLayer.draw(graphics, frame, table.shown());
+		TokenLayer.draw(graphics, frame, table.shown());
+		ImpactLayer.draw(graphics, frame, table.shown());
+		if (title != null) {
+			title.draw(graphics, frame);
+			ConfettiLayer.draw(graphics, frame);
+		}
 	}
 }

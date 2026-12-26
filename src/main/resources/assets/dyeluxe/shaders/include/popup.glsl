@@ -11,35 +11,14 @@ layout(location = 0) out vec4 fragColor;
 
 const vec3 WHITE = vec3(1.0);
 const vec3 BLACK = vec3(0.0);
-const float LIGHT_WHITENESS = 0.45;
-const float PALE_WHITENESS = 0.7;
 const float HALF_PIXEL = 0.5;
 const float COLOUR_STEP = 1.0 / 255.0;
 const float OPACITY_GRAIN = 2.5;
 const float GRAIN_SPREAD = 52.9829189;
 const vec2 GRAIN_DIRECTION = vec2(0.06711056, 0.00583715);
 
-vec3 lightDye() {
-    return mix(dye.rgb, WHITE, LIGHT_WHITENESS);
-}
-
-vec3 paleDye() {
-    return mix(dye.rgb, WHITE, PALE_WHITENESS);
-}
-
 float progress(float value, float start, float end) {
     return clamp((value - start) / (end - start), 0.0, 1.0);
-}
-
-float progressAlong(vec2 start, vec2 end) {
-    vec2 way = end - start;
-    return clamp(dot(place - start, way) / dot(way, way), 0.0, 1.0);
-}
-
-vec4 fade(vec4 first, vec4 middle, vec4 last, float middleAt, float at) {
-    return at < middleAt
-        ? mix(first, middle, progress(at, 0.0, middleAt))
-        : mix(middle, last, progress(at, middleAt, 1.0));
 }
 
 float covered(float unitsInside) {
@@ -80,7 +59,7 @@ float grain() {
 }
 
 void show(vec4 picture) {
-    if (picture.a <= 0.0) discard;
+    if (picture.r + picture.g + picture.b + picture.a <= 0.0) discard;
     vec4 seen = picture * dye.a;
     float noise = grain() * COLOUR_STEP;
     seen.rgb += noise;

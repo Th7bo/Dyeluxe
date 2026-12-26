@@ -3,6 +3,8 @@ package com.dyeluxe.slayer;
 import com.dyeluxe.Dyeluxe;
 import com.dyeluxe.config.Settings;
 import com.dyeluxe.pirate.PiratePopup;
+import com.dyeluxe.pirate.subject.WonItems;
+import com.dyeluxe.totem.ItemRow;
 import com.dyeluxe.totem.PopMode;
 import com.dyeluxe.totem.SmallItem;
 import com.dyeluxe.totem.TotemPop;
@@ -28,7 +30,7 @@ public final class SlayerDrops {
 		HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, Dyeluxe.id("slayer_drop"), new SlayerNames()::draw);
 		ClientTickEvents.END_CLIENT_TICK.register(SlayerDrops::tick);
 		ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> client.execute(() -> {
-			if (Settings.slayerDrops()) warmHeads();
+			if (Settings.slayersAnimated()) warmHeads();
 		}));
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> client.execute(QUEUE::clear));
 	}
@@ -39,7 +41,7 @@ public final class SlayerDrops {
 	}
 
 	public static void onMessage(Component message) {
-		if (!Settings.slayerDrops()) return;
+		if (!Settings.slayersAnimated()) return;
 		try {
 			SlayerLine line = new SlayerLine(message);
 			if (Settings.slayerHelmet() && animated(line.helmetResult())) playHelmetResult(line);
@@ -76,23 +78,40 @@ public final class SlayerDrops {
 	}
 
 	static void applyResult(SlayerHelmetResult result, long now) {
-		if (QUEUE.applyResult(result)) return;
-		boolean changedPlayingAnimation = TotemPop.smallCanChange() && SlayerPop.applyResult(showing, result);
-		if (changedPlayingAnimation) TotemPop.changeSmall(items());
-		else QUEUE.keepForLater(result, now);
+		if (!QUEUE.applyResult(result) && !changePlaying(result)) QUEUE.keepForLater(result, now);
+	}
+
+	private static boolean changePlaying(SlayerHelmetResult result) {
+		if (PiratePopup.changeResultLate(result.drop().name(), result.doubled())) return true;
+		boolean changed = TotemPop.smallCanChange() && SlayerPop.applyResult(showing, result);
+		if (changed) TotemPop.changeSmall(items());
+		return changed;
 	}
 
 	private static void tick(Minecraft client) {
 		if (!QUEUE.tick()) return;
 		if (client.player == null || client.player.itemActivation().isActive() || PiratePopup.busy()) return;
-		if (!QUEUE.skinsReady()) return;
-		showing = QUEUE.takeRow();
+		boolean pirateToken = Settings.slayerAnimation() == Settings.Animation.PIRATE;
+		int mostShown = pirateToken ? SlayerQueue.MOST_WAITING : ItemRow.MOST;
+		if (!QUEUE.skinsReady(mostShown)) return;
 		try {
-			TotemPop.playSmall(client, items());
+			List<SlayerPop> pops = QUEUE.take(mostShown);
+			if (pirateToken) playPirateToken(pops);
+			else playTotemPop(client, pops);
 		} catch (Exception error) {
 			showing = List.of();
 			Dyeluxe.LOGGER.error("[Dyeluxe] Failed to play slayer drop animation", error);
 		}
+	}
+
+	private static void playTotemPop(Minecraft client, List<SlayerPop> pops) {
+		showing = pops;
+		TotemPop.playSmall(client, items());
+	}
+
+	private static void playPirateToken(List<SlayerPop> pops) {
+		showing = List.of();
+		PiratePopup.play(new WonItems(pops.stream().map(SlayerPop::wonItem).toList()));
 	}
 
 	private static List<SmallItem> items() {

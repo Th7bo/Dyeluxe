@@ -9,13 +9,14 @@ import org.joml.Matrix3x2f;
 
 record ShapeState(RenderPipeline pipeline, Matrix3x2f pose, ShapeArea area, boolean mirrored, int colour,
 		ShapeDetails details, ScreenRectangle bounds) implements GuiElementRenderState {
-	static ShapeState of(PopupShape shape, Matrix3x2f pose, ShapeArea area, boolean mirrored, int colour, ShapeDetails details) {
+	static ShapeState of(RenderPipeline pipeline, Matrix3x2f pose, ShapeArea area, boolean mirrored,
+			int colour, ShapeDetails details) {
 		int left = (int) Math.floor(area.left());
 		int top = (int) Math.floor(area.top());
 		int width = (int) Math.ceil(area.right()) - left;
 		int height = (int) Math.ceil(area.bottom()) - top;
 		ScreenRectangle bounds = new ScreenRectangle(left, top, width, height).transformMaxBounds(pose);
-		return new ShapeState(shape.pipeline(), pose, area, mirrored, colour, details, bounds);
+		return new ShapeState(pipeline, pose, area, mirrored, colour, details, bounds);
 	}
 
 	@Override

@@ -1,9 +1,8 @@
 package com.dyeluxe.pirate;
 
-import com.dyeluxe.aura.Auras;
 import com.dyeluxe.pirate.layer.PopupScene;
+import com.dyeluxe.pirate.subject.WonItems;
 import com.dyeluxe.pirate.timeline.PopupClock;
-import com.dyeluxe.screenshot.AutoScreenshot;
 import com.dyeluxe.totem.PopMode;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -16,24 +15,23 @@ final class PopupShow {
 
 	private enum Stage { WAITING, PLAYING, OVER }
 
-	private final String dyeName;
+	private final WonItems items;
+	private final PopupClock clock;
 	private final PopupScene scene;
+	private final PopupExtras extras;
 	private final long askedAt = System.nanoTime();
 	private volatile Stage stage = Stage.WAITING;
 	private volatile long startedAt;
-	private PopMode result;
-	private boolean auraPending;
-	private boolean screenshotPending = true;
 
-	PopupShow(String dyeName, int dyeColour, boolean aura, PopMode result, boolean lootshared) {
-		this.dyeName = dyeName;
-		this.result = result;
-		auraPending = aura;
-		scene = new PopupScene(dyeName, dyeColour, lootshared);
+	PopupShow(WonItems items, boolean lootshared, PopupExtras extras) {
+		this.items = items;
+		clock = items.pace().clock();
+		scene = new PopupScene(items, lootshared);
+		this.extras = extras;
 	}
 
-	boolean isFor(String dyeName) {
-		return dyeName.equals(this.dyeName);
+	boolean isFor(String id) {
+		return items.include(id);
 	}
 
 	void start() {
@@ -47,7 +45,7 @@ final class PopupShow {
 	}
 
 	boolean isBusy() {
-		return stage == Stage.WAITING && System.nanoTime() - askedAt < LONGEST_WAIT || isPlaying() && seconds() < PopupClock.LENGTH;
+		return stage == Stage.WAITING && System.nanoTime() - askedAt < LONGEST_WAIT || isPlaying() && seconds() < clock.length();
 	}
 
 	boolean isPlaying() {
@@ -59,36 +57,32 @@ final class PopupShow {
 	}
 
 	boolean revealedSince(long time) {
-		return isPlaying() && startedAt >= time && seconds() >= PopupClock.REVEAL;
+		return isPlaying() && startedAt >= time && clock.nameIsShown(seconds());
 	}
 
-	boolean changeResultLate(PopMode lateResult) {
-		if (result != PopMode.NONE) return false;
-		if (stage != Stage.WAITING && !(isPlaying() && PopupClock.canStillChangeResult(seconds()))) return false;
-		result = lateResult;
+	boolean changeResultLate(String id, PopMode lateResult) {
+		if (stage != Stage.WAITING && !(isPlaying() && clock.canStillChangeResult(seconds()))) return false;
+		if (!items.changeResult(id, lateResult)) return false;
+		scene.layOut();
 		return true;
 	}
 
+	CameraJolt.Turn jolt(float fieldOfView) {
+		return isPlaying() ? CameraJolt.turn(items.pace(), seconds(), fieldOfView) : null;
+	}
+
 	void tick(Minecraft client) {
-		if (!isPlaying()) return;
-		if (screenshotPending && seconds() >= PopupClock.screenshotAt(result == PopMode.DELETED)) {
-			screenshotPending = false;
-			AutoScreenshot.take(dyeName);
-		}
-		if (auraPending && client.player != null && seconds() >= PopupClock.AURA) {
-			auraPending = false;
-			Auras.start(dyeName);
-		}
+		if (isPlaying()) extras.tick(client, clock, seconds(), items.allDeleted());
 	}
 
 	void draw(GuiGraphicsExtractor graphics) {
 		if (!isPlaying()) return;
 		double seconds = seconds();
-		if (PopupClock.isOver(seconds, result == PopMode.DELETED)) {
+		if (clock.isOver(seconds, items.allDeleted())) {
 			stop();
 			return;
 		}
-		HeldChat.release(true);
-		scene.draw(graphics, seconds, result);
+		extras.beforeDrawing();
+		scene.draw(graphics, seconds);
 	}
 }

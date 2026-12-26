@@ -39,7 +39,8 @@ public final class OptionTabs {
 		hint = new OptionHint(draw, pointer, clock);
 		DropPicker dropPicker = new DropPicker(draw, pointer, clock, accent, popup);
 		OptionCatalogue catalogue = new OptionCatalogue(
-				new AnimationDropdown(draw, pointer, accent, popup),
+				new AnimationDropdown(AnimationChoice.DYES, draw, pointer, accent, popup),
+				new AnimationDropdown(AnimationChoice.SLAYERS, draw, pointer, accent, popup),
 				new AccentDropdown(draw, pointer, accent, popup, accents),
 				dropPicker::open);
 		pages = Map.of(

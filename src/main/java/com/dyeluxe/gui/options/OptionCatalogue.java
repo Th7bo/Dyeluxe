@@ -6,7 +6,6 @@ import com.dyeluxe.dungeon.chest.CaseOpening;
 import com.dyeluxe.dye.DyeLooks;
 import com.dyeluxe.gui.draw.Colours;
 import com.dyeluxe.gui.page.InWorld;
-import com.dyeluxe.slayer.SlayerDrops;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 
@@ -20,18 +19,21 @@ final class OptionCatalogue {
 	private static final Component ACCENT_HINT = Component.literal("Choose a dye colour for the menu's accent colour.");
 	private static final String NEEDS_PIRATE = "Choose Pirate Token as the drop animation first.";
 	private static final String NEEDS_ANIMATION = "Choose a drop animation first.";
-	private static final String NEEDS_SLAYER_ANIMATION = "Turn on Rare Drop Animation first.";
+	private static final String NEEDS_SLAYER_TOTEM = "Only Totem Pop needs this, Pirate Token always shows the name.";
 	private static final String NEEDS_CASE_OPENING = "Turn on Case Opening first.";
 	private static final String NEEDS_WORLD = "Join a world to choose drops.";
 
-	private final AnimationDropdown animations;
+	private final AnimationDropdown dyeAnimations;
+	private final AnimationDropdown slayerAnimations;
 	private final AccentDropdown accents;
 	private final Runnable openDropPicker;
 	private Component boughtHint;
 	private ChatFormatting boughtPurple;
 
-	OptionCatalogue(AnimationDropdown animations, AccentDropdown accents, Runnable openDropPicker) {
-		this.animations = animations;
+	OptionCatalogue(AnimationDropdown dyeAnimations, AnimationDropdown slayerAnimations,
+			AccentDropdown accents, Runnable openDropPicker) {
+		this.dyeAnimations = dyeAnimations;
+		this.slayerAnimations = slayerAnimations;
 		this.accents = accents;
 		this.openDropPicker = openDropPicker;
 	}
@@ -39,7 +41,7 @@ final class OptionCatalogue {
 	List<OptionGroup> effects() {
 		return List.of(
 				new OptionGroup("Animation", OptionGroup.LEFT,
-						new DropdownOption("Drop Animation", animations::hint, animations),
+						new DropdownOption("Drop Animation", dyeAnimations::hint, dyeAnimations),
 						new SwitchOption("Hide Drop Message", "Holds your dye drop message until the pirate token shows the dye, then puts it in chat.",
 								Settings::hideDropMessage, Settings::setHideDropMessage)
 								.greyedOutUnless(() -> Settings.animation() == Settings.Animation.PIRATE, NEEDS_PIRATE),
@@ -61,19 +63,19 @@ final class OptionCatalogue {
 	List<OptionGroup> slayers() {
 		return List.of(
 				new OptionGroup("Animation", OptionGroup.LEFT,
-						new SwitchOption("Rare Drop Animation", "Plays a small totem pop when you get a rare drop from a slayer boss.",
-								Settings::slayerDrops, OptionCatalogue::setSlayerDrops),
+						new DropdownOption("Drop Animation", slayerAnimations::hint, slayerAnimations),
 						new SwitchOption("Show Item Name", "Shows the drop title and the item's name above it.",
 								Settings::slayerNames, Settings::setSlayerNames)
-								.greyedOutUnless(Settings::slayerDrops, NEEDS_SLAYER_ANIMATION)),
+								.greyedOutUnless(Settings::slayersAnimated, NEEDS_ANIMATION)
+								.greyedOutUnless(() -> Settings.slayerAnimation() != Settings.Animation.PIRATE, NEEDS_SLAYER_TOTEM)),
 				new OptionGroup("Drops", OptionGroup.RIGHT,
 						new ButtonOption("Animated Drops", "Choose which slayer drops play the animation.", "Choose", openDropPicker)
-								.greyedOutUnless(Settings::slayerDrops, NEEDS_SLAYER_ANIMATION)
+								.greyedOutUnless(Settings::slayersAnimated, NEEDS_ANIMATION)
 								.greyedOutUnless(InWorld::now, NEEDS_WORLD),
 						new SwitchOption("High Class Archfiend Helmet",
 								"Plays a special animation when your helmet doubles or deletes a slayer drop.",
 								Settings::slayerHelmet, Settings::setSlayerHelmet)
-								.greyedOutUnless(Settings::slayerDrops, NEEDS_SLAYER_ANIMATION)));
+								.greyedOutUnless(Settings::slayersAnimated, NEEDS_ANIMATION)));
 	}
 
 	List<OptionGroup> dungeons() {
@@ -97,11 +99,6 @@ final class OptionCatalogue {
 				new OptionGroup("Servers", OptionGroup.RIGHT,
 						new SwitchOption("Work Outside of SkyBlock", "Lets the features work in singleplayer and on other servers too.",
 								Settings::workOutside, Settings::setWorkOutside)));
-	}
-
-	private static void setSlayerDrops(boolean on) {
-		Settings.setSlayerDrops(on);
-		if (on) SlayerDrops.warmHeads();
 	}
 
 	private static void setCaseOpening(boolean on) {

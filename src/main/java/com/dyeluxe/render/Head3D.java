@@ -16,8 +16,6 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.util.Unit;
-import org.joml.Matrix3x2fStack;
-import org.joml.Vector2f;
 
 public final class Head3D {
 	private static final float CORNER_TO_CORNER = 0.5f * (float) Math.sqrt(2);
@@ -49,20 +47,13 @@ public final class Head3D {
 			HeadAngle angle, double opacity, int rgb, ScreenRectangle clip) {
 		int opacityOutOf255 = Renderer3D.opacityOutOf255(opacity);
 		if (opacityOutOf255 == 0 || size <= 0) return;
-		Matrix3x2fStack pose = graphics.pose();
-		Vector2f centre = pose.transformPosition(0, 0, new Vector2f());
-		float zoom = (float) Math.hypot(pose.m00, pose.m01);
-		int halfBox = Math.max(1, Math.round(box * zoom / 2));
-		int left = (int) Math.floor(centre.x) - halfBox;
-		int top = (int) Math.floor(centre.y) - halfBox;
-		int right = left + 2 * halfBox;
-		int bottom = top + 2 * halfBox;
-		ScreenRectangle visible = Renderer3D.visiblePart(left, top, 2 * halfBox, 2 * halfBox, clip);
-		if (visible == null) return;
-		float headSize = size * zoom / CORNER_TO_CORNER;
-		Head head = new Head(skin, angle, headSize, centre.x - (left + halfBox), centre.y - (top + halfBox));
+		Place3D place = Place3D.around(graphics, box, clip);
+		if (place == null) return;
+		float headSize = size * place.zoom() / CORNER_TO_CORNER;
+		Head head = new Head(skin, angle, headSize, place.offsetX(), place.offsetY());
 		int colour = Renderer3D.tint(opacityOutOf255, rgb);
-		Renderer3D.add(graphics, new State(head, colour, left, top, right, bottom, clip, visible));
+		Renderer3D.add(graphics, new State(head, colour,
+				place.left(), place.top(), place.right(), place.bottom(), clip, place.visible()));
 	}
 
 	private static final class Renderer extends Renderer3D<State> {

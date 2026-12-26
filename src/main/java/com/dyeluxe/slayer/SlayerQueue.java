@@ -14,7 +14,7 @@ final class SlayerQueue {
 	private static final int WAIT_FOR_MORE_TICKS = 2;
 	private static final int WAIT_FOR_SKINS_TICKS = 20;
 	private static final int MOST_WAITING_ROWS = 4;
-	private static final int MOST_WAITING = MOST_WAITING_ROWS * ItemRow.MOST;
+	static final int MOST_WAITING = MOST_WAITING_ROWS * ItemRow.MOST;
 
 	private record EarlyResult(PopMode mode, long at) {}
 
@@ -44,17 +44,17 @@ final class SlayerQueue {
 		return ticksLeft <= 0;
 	}
 
-	boolean skinsReady() {
+	boolean skinsReady(int mostShown) {
 		if (ticksLeft <= -WAIT_FOR_SKINS_TICKS) return true;
-		for (int index = 0; index < Math.min(ItemRow.MOST, waiting.size()); index++) {
+		for (int index = 0; index < Math.min(mostShown, waiting.size()); index++) {
 			if (!waiting.get(index).skinReady()) return false;
 		}
 		return true;
 	}
 
-	List<SlayerPop> takeRow() {
+	List<SlayerPop> take(int mostShown) {
 		List<SlayerPop> row = new ArrayList<>();
-		while (!waiting.isEmpty() && row.size() < ItemRow.MOST) row.add(waiting.removeFirst());
+		while (!waiting.isEmpty() && row.size() < mostShown) row.add(waiting.removeFirst());
 		return row;
 	}
 

@@ -17,24 +17,22 @@ import java.util.Map;
 final class AnimationDropdown extends Dropdown {
 	private static final int SMALLEST_WIDTH = 96;
 	private static final List<Settings.Animation> ALL = List.of(Settings.Animation.values());
-	private static final Map<Settings.Animation, Component> HINTS = Map.of(
-			Settings.Animation.TOTEM, Component.literal("Pops the totem of undying animation for the dye on screen."),
-			Settings.Animation.PIRATE, Component.literal("Yes, the pirate token animation plays for the dye."),
-			Settings.Animation.NONE, Component.literal("No animation gets played on dye drop."));
 
+	private final AnimationChoice choice;
 	private final Map<Settings.Animation, Label> labels = new EnumMap<>(Settings.Animation.class);
 
-	AnimationDropdown(Painter draw, Pointer pointer, Accent accent, OpenPopup openPopup) {
+	AnimationDropdown(AnimationChoice choice, Painter draw, Pointer pointer, Accent accent, OpenPopup openPopup) {
 		super(draw, pointer, accent, openPopup);
+		this.choice = choice;
 		for (Settings.Animation animation : ALL) labels.put(animation, new Label(animation.label));
 	}
 
 	Component hint() {
-		return HINTS.get(Settings.animation());
+		return choice.hint();
 	}
 
 	private Label chosen() {
-		return labels.get(Settings.animation());
+		return labels.get(choice.now());
 	}
 
 	@Override
@@ -63,7 +61,7 @@ final class AnimationDropdown extends Dropdown {
 		int left = rowsLeft();
 		if (hovered) draw.round(left, top, rowsRight(), top + rowHeight(), draw.pixels(ROW_CORNER), Palette.ROW_HOVER);
 		int colour = hovered ? Palette.WHITE : Palette.ROW_TEXT;
-		if (animation == Settings.animation()) colour = accent.bright();
+		if (animation == choice.now()) colour = accent.bright();
 		draw.text(labels.get(animation), left + draw.pixels(ROW_TEXT_LEFT), top + draw.pixels(ROW_TEXT_TOP), colour, false);
 	}
 
@@ -74,7 +72,7 @@ final class AnimationDropdown extends Dropdown {
 	}
 
 	private void pick(Settings.Animation animation) {
-		Settings.setAnimation(animation);
+		choice.set(animation);
 		openPopup.close();
 	}
 

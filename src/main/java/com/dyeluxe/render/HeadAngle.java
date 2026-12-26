@@ -7,6 +7,10 @@ public record HeadAngle(float yaw, float pitch, float roll) {
 
 	public static final HeadAngle INVENTORY = new HeadAngle(CORNER_TOWARDS_YOU, SEEN_FROM_ABOVE, UPRIGHT);
 
+	public HeadAngle turned(HeadAngle by) {
+		return new HeadAngle(yaw + by.yaw, pitch + by.pitch, roll + by.roll);
+	}
+
 	public HeadAngle turned(double degrees) {
 		return new HeadAngle((float) (yaw + degrees), pitch, roll);
 	}

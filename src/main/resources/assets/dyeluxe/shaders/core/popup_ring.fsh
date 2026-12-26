@@ -1,39 +1,25 @@
 #version 330
 #extension GL_ARB_separate_shader_objects : require
 
-#include <dyeluxe:popup.glsl>
+#include <dyeluxe:popup_colours.glsl>
 
-const float SMALLEST_HOLE = 1.0;
-const float SOFT_INNER_EDGE = 14.0;
-const float SOFT_OUTER_EDGE = 22.0;
-const float WHITE_PART_OF_DISC = 0.6;
-const float PALE_STRENGTH = 0.85;
-const float HAZE_IN_MIDDLE = 0.15;
-const float HAZE_AT_EDGE = 0.45;
+const float SOFT_EDGE = 12.0;
+const float THINNER_BY = 1.3;
+const float CORE_STARTS_INSIDE = 11.0;
+const float CORE_FULL_INSIDE = 34.0;
+const float GLOW_AT_EDGE = 0.44;
+const float GLOW_REACH = 66.0;
+const float SMALLEST_REACH = 10.0;
+const float REACH_FOR_SIZE = 1.2;
 
 void main() {
     float inner = details.x;
     float outer = details.y;
-    float hazeStrength = details.z;
     float radius = length(place);
-    vec4 white = vec4(WHITE, 1.0);
-    vec4 pale = vec4(paleDye(), PALE_STRENGTH);
-    vec4 gone = vec4(lightDye(), 0.0);
-
-    float middle = (inner + outer) / 2.0;
-    vec4 band = mix(gone, pale, progress(radius, max(0.0, inner - SOFT_INNER_EDGE), inner));
-    band = mix(band, white, progress(radius, inner, middle));
-    if (inner < SMALLEST_HOLE) {
-        band = white;
-        middle = outer * WHITE_PART_OF_DISC;
-    }
-    band = mix(band, pale, progress(radius, middle, outer));
-    band = mix(band, gone, progress(radius, outer, outer + SOFT_OUTER_EDGE));
-
-    vec4 picture = vec4(0.0);
-    if (radius < inner) {
-        vec4 haze = mix(vec4(paleDye(), HAZE_IN_MIDDLE), vec4(lightDye(), HAZE_AT_EDGE), radius / inner);
-        picture = paint(picture, haze, hazeStrength);
-    }
-    show(paint(picture, band, 1.0));
+    float outside = max(inner - radius, radius - outer) + THINNER_BY;
+    float band = 1.0 - smoothstep(-SOFT_EDGE, SOFT_EDGE, outside);
+    float reach = min(GLOW_REACH, SMALLEST_REACH + REACH_FOR_SIZE * outer);
+    float glow = GLOW_AT_EDGE * exp(-max(0.0, outside) / reach);
+    vec4 picture = glowOf(bothOf(band, glow));
+    show(paint(picture, glowCore(), progress(-outside, CORE_STARTS_INSIDE, CORE_FULL_INSIDE)));
 }

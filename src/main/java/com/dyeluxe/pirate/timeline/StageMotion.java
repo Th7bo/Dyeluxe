@@ -1,56 +1,52 @@
 package com.dyeluxe.pirate.timeline;
 
-import static com.dyeluxe.render.Easing.progress;
-import static com.dyeluxe.render.Easing.sample;
-
 public final class StageMotion {
-	private static final double SHRINK_BY = .347;
-	private static final double START_HEIGHT = 250;
-	private static final double MOVE_UP_BY = 73;
-	private static final double SETTLE_STARTS_AT = 5.1;
-	private static final double SETTLE_STEP = .1;
-	private static final double[] SETTLE = {0, .13, .39, .61, .77, .87, .93, .97, .99, 1};
+	private static final Keyframes SHRUNK = Keyframes.of(
+			302, 0, 306, .023, 308, .055, 310, .096, 312, .151, 314, .225, 316, .307, 318, .394, 320, .475, 324, .615,
+			328, .723, 332, .804, 336, .865, 340, .912, 345, .95, 350, .977, 360, 1);
+	private static final double SMALLER_BY = .4;
+	private static final double LOWER_BY = 39.4;
+	private static final double CARD_LARGER_BY = .311;
 
-	private static final double GHOST_BRIGHTNESS = .62;
-	private static final double GHOST_IN_STARTS_AT = 1.88;
-	private static final double GHOST_IN_STEP = .1;
-	private static final double[] GHOST_IN = {0, .2, .45, .62, .78, .9, .95, 1};
-	private static final double GHOST_OUT_STARTS_AT = 4.1;
-	private static final double GHOST_OUT_STEP = .05;
-	private static final double[] GHOST_OUT = {1, .94, .88, .8, .73, .64, .56, .43, .31, .22, .11, .06, .04, .02, 0};
+	private static final TimeSpan RAYS = new TimeSpan(Keyframes.secondsAt(97), Keyframes.secondsAt(300));
+	private static final Keyframes RAY_STRENGTH = Keyframes.of(
+			97, 0, 100, .18, 102, .29, 104, .395, 105, .449, 106, .502, 107, .554, 108, .598, 109, .652, 110, .696,
+			111, .74, 112, .779, 113, .823, 114, .854, 115, .897, 116, .917, 117, .943, 118, .975, 122, 1,
+			272, 1, 274, .983, 276, .93, 278, .874, 280, .795, 282, .709, 284, .61, 286, .51, 288, .405, 290, .305,
+			292, .207, 294, .129, 296, .066, 298, .026, 300, 0);
+	private static final double RAY_DEGREES_PER_SECOND = 20;
+	private static final double RAYS_UPRIGHT_AT = Keyframes.secondsAt(192);
 
-	private static final double FLASH_STARTS_AT = 1.466;
-	private static final double FLASH_STEP = 1 / 60.0;
-	private static final double FLASH_STRETCH = 1.25;
-	private static final double[] FLASH_LENGTH = {145, 221, 273, 309, 334, 349, 353, 370, 370, 371};
-
-	private static final TimeSpan FADE_OUT = new TimeSpan(9.7, PopupClock.LENGTH);
+	static final double FADE_STARTS = 10;
+	private static final TimeSpan FADE_OUT = new TimeSpan(FADE_STARTS, PopupClock.VIDEO.length());
 
 	private StageMotion() {}
 
-	public static double settled(double time) {
-		return sample(time, SETTLE_STARTS_AT, SETTLE_STEP, SETTLE);
+	public static double size(double seconds) {
+		return 1 - SMALLER_BY * SHRUNK.at(seconds);
 	}
 
-	public static double size(double settled) {
-		return 1 - SHRINK_BY * settled;
+	public static double top(double seconds) {
+		return LOWER_BY * SHRUNK.at(seconds);
 	}
 
-	public static double centreY(double settled) {
-		return START_HEIGHT - MOVE_UP_BY * settled;
+	public static double cardSize(double seconds) {
+		return 1 + CARD_LARGER_BY * SHRUNK.at(seconds);
 	}
 
-	public static double fade(double time) {
-		return 1 - FADE_OUT.progress(time);
+	public static double fade(double seconds) {
+		return 1 - FADE_OUT.progress(seconds);
 	}
 
-	public static double ghostStrength(double ghostTime) {
-		double fadedIn = sample(ghostTime, GHOST_IN_STARTS_AT, GHOST_IN_STEP, GHOST_IN);
-		double notFadedOut = sample(ghostTime, GHOST_OUT_STARTS_AT, GHOST_OUT_STEP, GHOST_OUT);
-		return GHOST_BRIGHTNESS * fadedIn * notFadedOut;
+	public static boolean hasRays(double seconds) {
+		return RAYS.contains(seconds);
 	}
 
-	public static double flashLength(double time) {
-		return sample(time, FLASH_STARTS_AT, FLASH_STEP, FLASH_LENGTH) * FLASH_STRETCH;
+	public static double rayStrength(double seconds) {
+		return RAY_STRENGTH.at(seconds);
+	}
+
+	public static double rayTurn(double seconds) {
+		return RAY_DEGREES_PER_SECOND * (seconds - RAYS_UPRIGHT_AT);
 	}
 }

@@ -1,6 +1,6 @@
 package com.dyeluxe.pirate;
 
-import com.dyeluxe.pirate.timeline.PopupClock;
+import com.dyeluxe.pirate.timeline.PopupPace;
 
 public final class CameraJolt {
 	private static final double START = .15;
@@ -16,8 +16,8 @@ public final class CameraJolt {
 
 	private CameraJolt() {}
 
-	static Turn turn(double seconds, float fieldOfView) {
-		double time = PopupClock.cardTime(seconds) - START;
+	static Turn turn(PopupPace pace, double seconds, float fieldOfView) {
+		double time = pace.cardTime(seconds) - START;
 		if (time <= 0 || time >= LENGTH) return null;
 		double strength = Math.pow(1 - time / LENGTH, 2);
 		double sideways = strength * SIDEWAYS_DISTANCE * wave(time, SIDEWAYS_SHAKES_PER_SECOND);

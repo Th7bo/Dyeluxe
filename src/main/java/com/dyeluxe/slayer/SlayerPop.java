@@ -1,5 +1,7 @@
 package com.dyeluxe.slayer;
 
+import com.dyeluxe.pirate.subject.PopupSubject;
+import com.dyeluxe.pirate.subject.WonItem;
 import com.dyeluxe.totem.PopMode;
 import com.dyeluxe.totem.SmallItem;
 import net.minecraft.ChatFormatting;
@@ -43,5 +45,9 @@ record SlayerPop(SlayerDrop drop, DropTitle title, ItemStack stack, Future<?> sk
 
 	SmallItem item() {
 		return new SmallItem(stack, mode);
+	}
+
+	WonItem wonItem() {
+		return new WonItem(PopupSubject.item(drop.name(), drop.shortLabel(), stack), mode);
 	}
 }

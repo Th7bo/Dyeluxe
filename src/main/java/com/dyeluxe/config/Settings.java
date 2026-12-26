@@ -28,6 +28,11 @@ public final class Settings {
 			}
 		}
 
+		private static Animation readSwitch(String saved) {
+			boolean wasTurnedOn = Boolean.parseBoolean(saved);
+			return wasTurnedOn ? TOTEM : read(saved);
+		}
+
 		private String saved() {
 			return name().toLowerCase(Locale.ROOT);
 		}
@@ -44,7 +49,8 @@ public final class Settings {
 	private static final SavedValue<Boolean> PURCHASE_MESSAGE = offForNewPlayers("purchaseMessage");
 	private static final SavedValue<Boolean> HIDE_DROP_MESSAGE = offForNewPlayers("hideDropMessage");
 	private static final SavedValue<Boolean> ARCHFIEND_HELMET = offForNewPlayers("archfiendHelmet");
-	private static final SavedValue<Boolean> SLAYER_DROPS = off("slayerDrops");
+	private static final SavedValue<Animation> SLAYER_ANIMATION = add(
+			new SavedValue<>("slayerDrops", Animation.NONE, Animation.NONE, Animation::readSwitch, Animation::saved));
 	private static final SavedValue<Boolean> SLAYER_NAMES = offForNewPlayers("slayerNames");
 	private static final SavedValue<Boolean> SLAYER_HELMET = offForNewPlayers("slayerHelmet");
 	private static final SavedValue<Set<String>> SLAYER_DROPS_OFF = add(
@@ -107,8 +113,9 @@ public final class Settings {
 	public static boolean archfiendHelmet() { return ARCHFIEND_HELMET.get(); }
 	public static void setArchfiendHelmet(boolean on) { change(ARCHFIEND_HELMET, on); }
 
-	public static boolean slayerDrops() { return SLAYER_DROPS.get(); }
-	public static void setSlayerDrops(boolean on) { change(SLAYER_DROPS, on); }
+	public static Animation slayerAnimation() { return SLAYER_ANIMATION.get(); }
+	public static void setSlayerAnimation(Animation animation) { change(SLAYER_ANIMATION, animation); }
+	public static boolean slayersAnimated() { return slayerAnimation() != Animation.NONE; }
 
 	public static boolean slayerNames() { return SLAYER_NAMES.get(); }
 	public static void setSlayerNames(boolean on) { change(SLAYER_NAMES, on); }

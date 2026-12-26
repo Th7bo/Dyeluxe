@@ -49,6 +49,14 @@ public final class ItemBreak {
 
 	private ItemBreak() {}
 
+	public static float sizeOfHead(float width) {
+		return width / HEAD_SIZE / ITEM_MODEL_SCALE;
+	}
+
+	public static float sizeOfItem(float width) {
+		return width / ITEM_MODEL_SCALE;
+	}
+
 	public static void burst(List<BrokenPiece> made, ItemStack stack, ItemStackRenderState item,
 			float middleX, float middleY, float scale, Random random) {
 		boolean flat = item.getModelBoundingBox().getZsize() <= FLAT_ITEM_DEPTH;

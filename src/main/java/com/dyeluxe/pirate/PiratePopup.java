@@ -3,6 +3,8 @@ package com.dyeluxe.pirate;
 import com.dyeluxe.Dyeluxe;
 import com.dyeluxe.dye.DyeHeads;
 import com.dyeluxe.pirate.shape.PopupShape;
+import com.dyeluxe.pirate.subject.PopupSubject;
+import com.dyeluxe.pirate.subject.WonItems;
 import com.dyeluxe.totem.PopMode;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
@@ -25,7 +27,8 @@ public final class PiratePopup {
 	}
 
 	public static void play(String dyeName, int dyeColour, boolean aura, PopMode result, boolean lootshared) {
-		show = new PopupShow(dyeName, dyeColour, aura, result, lootshared);
+		WonItems dye = WonItems.one(PopupSubject.dye(dyeName, dyeColour), result);
+		show = new PopupShow(dye, lootshared, new DyeExtras(dyeName, aura));
 		DyeHeads.whenReady(dyeName, () -> {
 			PopupShow current = show;
 			if (current == null || !current.isFor(dyeName)) return;
@@ -33,9 +36,15 @@ public final class PiratePopup {
 		});
 	}
 
-	public static boolean changeResultLate(String dyeName, boolean doubled) {
+	public static void play(WonItems items) {
+		PopupShow started = new PopupShow(items, false, PopupExtras.NONE);
+		started.start();
+		show = started;
+	}
+
+	public static boolean changeResultLate(String id, boolean doubled) {
 		PopupShow current = show;
-		return current != null && current.isFor(dyeName) && current.changeResultLate(doubled ? PopMode.DOUBLED : PopMode.DELETED);
+		return current != null && current.changeResultLate(id, doubled ? PopMode.DOUBLED : PopMode.DELETED);
 	}
 
 	public static boolean busy() {
@@ -50,7 +59,7 @@ public final class PiratePopup {
 
 	public static CameraJolt.Turn jolt(float fieldOfView) {
 		PopupShow current = show;
-		return current != null && current.isPlaying() ? CameraJolt.turn(current.seconds(), fieldOfView) : null;
+		return current != null ? current.jolt(fieldOfView) : null;
 	}
 
 	private static void tick(Minecraft client) {
