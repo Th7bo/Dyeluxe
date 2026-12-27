@@ -100,7 +100,8 @@ public final class DyeCollection {
 			String dye = key.substring(DROPPED.length());
 			if (Dyes.displayOnly(dye)) continue;
 			try {
-				COUNTS.put(dye, Integer.parseInt(saved.getProperty(key)));
+				int count = Integer.parseInt(saved.getProperty(key));
+				if (count >= 0) COUNTS.put(dye, count);
 			} catch (NumberFormatException ignored) {
 			}
 		}
