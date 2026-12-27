@@ -1,4 +1,4 @@
-package com.dyeluxe.slayer.sound;
+package com.dyeluxe.rare.sound;
 
 import com.dyeluxe.pirate.PopupExtras;
 import com.dyeluxe.pirate.timeline.PopupClock;
@@ -9,15 +9,27 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Queue;
 
-public final class JerryBoxSound implements PopupExtras {
+public final class PopupSound implements PopupExtras {
 	private static final double HALF_A_TICK = 0.025;
 	private static final double TOO_LATE = 0.25;
 
-	private final Queue<SoundCue> waiting = new ArrayDeque<>(JerryBoxCues.ALL);
+	private final Queue<SoundCue> waiting;
+
+	private PopupSound(List<SoundCue> cues) {
+		waiting = new ArrayDeque<>(cues);
+	}
+
+	public static PopupSound ofPirateToken() {
+		return new PopupSound(PirateTokenCues.ALL);
+	}
+
+	public static PopupSound ofSpriteGizmo() {
+		return new PopupSound(SpriteGizmoCues.ALL);
+	}
 
 	@Override
 	public void tick(Minecraft client, PopupClock clock, double seconds, boolean deleted) {
-		for (SoundCue cue : dueAt(seconds)) cue.play(client);
+		dueAt(seconds).forEach(SoundCue::play);
 	}
 
 	List<SoundCue> dueAt(double seconds) {

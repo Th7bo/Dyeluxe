@@ -6,6 +6,7 @@ public record PopupClock(double length, double aura, double breaksAt, double lat
 	static final double LENGTH = 9.1;
 	static final PopupClock VIDEO = new PopupClock(LENGTH, 1.55, 1.95, 1.35);
 	static final PopupClock JINGLE = new PopupClock(LENGTH, 1.15, 1.75, 1.0);
+	static final PopupClock GIZMO = new PopupClock(6, 1.55, 2.1, 1.45);
 
 	private static final double NAME_IS_SHOWN = 2.0;
 	private static final double SCREENSHOT = 3.6;

@@ -5,7 +5,9 @@ import java.util.function.DoubleUnaryOperator;
 public enum PopupPace {
 	VIDEO(PopupClock.VIDEO, KickMotion.NONE, VideoBeats.ALL, VideoBeats.ALL, VideoBeats.ALL, VideoBeats.ALL),
 	JINGLE(PopupClock.JINGLE, KickMotion.ON_THE_JINGLE, JingleBeats.CARD, JingleBeats.TEXT,
-			JingleBeats.WINGS, JingleBeats.GHOST);
+			JingleBeats.WINGS, JingleBeats.GHOST),
+	GIZMO(PopupClock.GIZMO, KickMotion.NONE, DoubleUnaryOperator.identity(), DoubleUnaryOperator.identity(),
+			DoubleUnaryOperator.identity(), DoubleUnaryOperator.identity());
 
 	private final PopupClock clock;
 	private final KickMotion kicks;

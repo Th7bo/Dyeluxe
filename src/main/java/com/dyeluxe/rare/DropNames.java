@@ -1,6 +1,5 @@
-package com.dyeluxe.slayer;
+package com.dyeluxe.rare;
 
-import com.dyeluxe.config.Settings;
 import com.dyeluxe.render.Easing;
 import com.dyeluxe.totem.ItemRow;
 import com.dyeluxe.totem.PopMode;
@@ -12,17 +11,23 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.util.ARGB;
 
-final class SlayerNames {
+final class DropNames {
 	private static final float PLATE_OPACITY = 0.25f;
 	private static final int SOLID = 255;
 	private static final int TOO_FAINT = 8;
 	private static final float FADE_IN_TIME = 0.1f;
 	private static final float FADE_OUT_TIME = 0.14f;
+
+	private final DropPlayer player;
 	private NameLayout layout;
+
+	DropNames(DropPlayer player) {
+		this.player = player;
+	}
 
 	void draw(GuiGraphicsExtractor graphics, DeltaTracker delta) {
 		Minecraft client = Minecraft.getInstance();
-		if (!Settings.slayerNames() || SlayerDrops.showing().isEmpty()) return;
+		if (!player.namesOnScreen()) return;
 		if (client.player == null || TotemPop.mode() != PopMode.SMALL) return;
 		var activation = client.player.itemActivation();
 		if (!activation.isActive()) return;
@@ -45,7 +50,7 @@ final class SlayerNames {
 		int width = client.getWindow().getWidth();
 		int height = client.getWindow().getHeight();
 		if (layout == null || !layout.fits(row, width, height)) {
-			layout = new NameLayout(client.font, SlayerDrops.showing(), row, width, height);
+			layout = new NameLayout(client.font, player.showing(), row, width, height);
 		}
 		return layout;
 	}

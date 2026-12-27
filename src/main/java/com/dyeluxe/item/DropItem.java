@@ -2,11 +2,14 @@ package com.dyeluxe.item;
 
 import com.dyeluxe.render.HeadItem;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.resources.SkinManager;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.component.DyedItemColor;
 
 import java.util.function.Supplier;
@@ -57,5 +60,19 @@ public record DropItem(Supplier<Item> item, String skin, Identifier packModel, b
 		if (packModel != null) stack.set(DataComponents.ITEM_MODEL, packModel);
 		if (leatherColour != null) stack.set(DataComponents.DYED_COLOR, new DyedItemColor(leatherColour));
 		return stack;
+	}
+
+	public ItemStack stackWithId(String name, String skyBlockId) {
+		ItemStack stack = stack(name);
+		boolean packMissing = needsPack() && !stack.has(DataComponents.ITEM_MODEL);
+		if (packMissing) return stack;
+		CompoundTag id = new CompoundTag();
+		id.putString("id", skyBlockId);
+		stack.set(DataComponents.CUSTOM_DATA, CustomData.of(id));
+		return stack;
+	}
+
+	public void warmHead(String name, SkinManager skins) {
+		if (skin != null) skins.get(HeadItem.profile(name, skin));
 	}
 }

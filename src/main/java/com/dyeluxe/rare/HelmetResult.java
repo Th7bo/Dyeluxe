@@ -1,8 +1,8 @@
-package com.dyeluxe.slayer;
+package com.dyeluxe.rare;
 
 import com.dyeluxe.totem.PopMode;
 
-record SlayerHelmetResult(SlayerDrop drop, boolean doubled) {
+public record HelmetResult(RareDrop drop, boolean doubled) {
 	PopMode mode() {
 		return doubled ? PopMode.DOUBLED : PopMode.DELETED;
 	}

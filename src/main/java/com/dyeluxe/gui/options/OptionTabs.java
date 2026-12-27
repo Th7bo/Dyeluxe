@@ -41,6 +41,7 @@ public final class OptionTabs {
 		OptionCatalogue catalogue = new OptionCatalogue(
 				new AnimationDropdown(AnimationChoice.DYES, draw, pointer, accent, popup),
 				new AnimationDropdown(AnimationChoice.SLAYERS, draw, pointer, accent, popup),
+				new AnimationDropdown(AnimationChoice.DUNGEONS, draw, pointer, accent, popup),
 				new AccentDropdown(draw, pointer, accent, popup, accents),
 				dropPicker::open);
 		pages = Map.of(
@@ -48,7 +49,7 @@ public final class OptionTabs {
 						Settings::understoodEffects, Settings::understandEffects, draw, pointer, clock)),
 				Tab.SLAYERS, page(Tab.SLAYERS, catalogue.slayers(), new OtherModsWarning("Skyblocker",
 						Settings::understoodSlayers, Settings::understandSlayers, draw, pointer, clock)),
-				Tab.DUNGEONS, page(Tab.DUNGEONS, catalogue.dungeons(), new OtherModsWarning("SkyOcean",
+				Tab.DUNGEONS, page(Tab.DUNGEONS, catalogue.dungeons(), new OtherModsWarning("Skyblocker, SkyOcean",
 						Settings::understoodDungeons, Settings::understandDungeons, draw, pointer, clock)),
 				Tab.EXTRAS, page(Tab.EXTRAS, catalogue.extras(), null),
 				Tab.SETTINGS, page(Tab.SETTINGS, catalogue.settings(), null));

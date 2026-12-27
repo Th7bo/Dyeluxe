@@ -21,17 +21,19 @@ public final class ItemPicture implements PopupPicture {
 	private static final float SOUND_VOLUME = 0.8f;
 
 	private final ItemStack stack;
+	private final double headShare;
 	private final boolean head;
 	private final List<ItemBreak.BrokenPiece> pieces = new ArrayList<>();
 
-	public ItemPicture(ItemStack stack) {
+	public ItemPicture(ItemStack stack, double headShare) {
+		this.headShare = headShare;
 		this.stack = stack;
 		head = stack.has(DataComponents.PROFILE);
 	}
 
 	@Override
 	public void draw(GuiGraphicsExtractor graphics, double width, HeadAngle turn, double opacity) {
-		if (head) CardHead.draw(graphics, SkullTexture.of(stack), width, turn, opacity);
+		if (head) CardHead.draw(graphics, SkullTexture.of(stack), width * headShare, turn, opacity);
 		else BigItem3D.draw(graphics, stack, (float) (width * ITEM_SHARE), CardHead.DRAWING_ROOM, turn, opacity);
 	}
 
@@ -42,7 +44,7 @@ public final class ItemPicture implements PopupPicture {
 
 	@Override
 	public void breakAt(float centreX, float centreY, float cardSize, Random random) {
-		float size = head ? ItemBreak.sizeOfHead(CardHead.SIZE) : ItemBreak.sizeOfItem(FULL_SIZE);
+		float size = head ? ItemBreak.sizeOfHead((float) (CardHead.SIZE * headShare)) : ItemBreak.sizeOfItem(FULL_SIZE);
 		ItemBreak.burst(pieces, stack, BigItem3D.look(stack), centreX, centreY, size * cardSize, random);
 	}
 

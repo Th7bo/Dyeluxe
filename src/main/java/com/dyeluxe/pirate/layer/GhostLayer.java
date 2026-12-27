@@ -1,5 +1,6 @@
 package com.dyeluxe.pirate.layer;
 
+import com.dyeluxe.pirate.text.BigText;
 import com.dyeluxe.pirate.timeline.TitleMotion;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 

@@ -55,6 +55,10 @@ public final class Settings {
 	private static final SavedValue<Boolean> SLAYER_HELMET = offForNewPlayers("slayerHelmet");
 	private static final SavedValue<Set<String>> SLAYER_DROPS_OFF = add(
 			new SavedValue<>("slayerDropsOff", Set.of(), Set.of(), Settings::readNames, names -> String.join(",", names)));
+	private static final SavedValue<Animation> DUNGEON_ANIMATION = add(
+			new SavedValue<>("dungeonDrops", Animation.NONE, Animation.NONE, Animation::read, Animation::saved));
+	private static final SavedValue<Boolean> DUNGEON_NAMES = off("dungeonNames");
+	private static final SavedValue<Boolean> DUNGEON_HELMET = off("dungeonHelmet");
 	private static final SavedValue<Boolean> CASE_OPENING = off("caseOpening");
 	private static final SavedValue<Boolean> CASE_IN_CROESUS = offForNewPlayers("caseInCroesus");
 	private static final SavedValue<Boolean> AURA_OTHERS = offForNewPlayers("auraOthers");
@@ -130,6 +134,16 @@ public final class Settings {
 		else off.addAll(drops);
 		change(SLAYER_DROPS_OFF, off);
 	}
+
+	public static Animation dungeonAnimation() { return DUNGEON_ANIMATION.get(); }
+	public static void setDungeonAnimation(Animation animation) { change(DUNGEON_ANIMATION, animation); }
+	public static boolean dungeonsAnimated() { return dungeonAnimation() != Animation.NONE; }
+
+	public static boolean dungeonNames() { return DUNGEON_NAMES.get(); }
+	public static void setDungeonNames(boolean on) { change(DUNGEON_NAMES, on); }
+
+	public static boolean dungeonHelmet() { return DUNGEON_HELMET.get(); }
+	public static void setDungeonHelmet(boolean on) { change(DUNGEON_HELMET, on); }
 
 	public static boolean caseOpening() { return CASE_OPENING.get(); }
 	public static void setCaseOpening(boolean on) { change(CASE_OPENING, on); }

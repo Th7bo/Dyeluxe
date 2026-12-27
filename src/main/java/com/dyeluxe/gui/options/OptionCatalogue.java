@@ -19,21 +19,23 @@ final class OptionCatalogue {
 	private static final Component ACCENT_HINT = Component.literal("Choose a dye colour for the menu's accent colour.");
 	private static final String NEEDS_PIRATE = "Choose Pirate Token as the drop animation first.";
 	private static final String NEEDS_ANIMATION = "Choose a drop animation first.";
-	private static final String NEEDS_SLAYER_TOTEM = "Only Totem Pop needs this, Pirate Token always shows the name.";
+	private static final String NEEDS_TOTEM = "Only Totem Pop needs this, Pirate Token always shows the name.";
 	private static final String NEEDS_CASE_OPENING = "Turn on Case Opening first.";
 	private static final String NEEDS_WORLD = "Join a world to choose drops.";
 
 	private final AnimationDropdown dyeAnimations;
 	private final AnimationDropdown slayerAnimations;
+	private final AnimationDropdown dungeonAnimations;
 	private final AccentDropdown accents;
 	private final Runnable openDropPicker;
 	private Component boughtHint;
 	private ChatFormatting boughtPurple;
 
 	OptionCatalogue(AnimationDropdown dyeAnimations, AnimationDropdown slayerAnimations,
-			AccentDropdown accents, Runnable openDropPicker) {
+			AnimationDropdown dungeonAnimations, AccentDropdown accents, Runnable openDropPicker) {
 		this.dyeAnimations = dyeAnimations;
 		this.slayerAnimations = slayerAnimations;
+		this.dungeonAnimations = dungeonAnimations;
 		this.accents = accents;
 		this.openDropPicker = openDropPicker;
 	}
@@ -67,7 +69,7 @@ final class OptionCatalogue {
 						new SwitchOption("Show Item Name", "Shows the drop title and the item's name above it.",
 								Settings::slayerNames, Settings::setSlayerNames)
 								.greyedOutUnless(Settings::slayersAnimated, NEEDS_ANIMATION)
-								.greyedOutUnless(() -> Settings.slayerAnimation() != Settings.Animation.PIRATE, NEEDS_SLAYER_TOTEM)),
+								.greyedOutUnless(() -> Settings.slayerAnimation() != Settings.Animation.PIRATE, NEEDS_TOTEM)),
 				new OptionGroup("Drops", OptionGroup.RIGHT,
 						new ButtonOption("Animated Drops", "Choose which slayer drops play the animation.", "Choose", openDropPicker)
 								.greyedOutUnless(Settings::slayersAnimated, NEEDS_ANIMATION)
@@ -79,12 +81,23 @@ final class OptionCatalogue {
 	}
 
 	List<OptionGroup> dungeons() {
-		return List.of(new OptionGroup("Reward Chests", OptionGroup.LEFT,
-				new SwitchOption("Case Opening", "Opens Obsidian and Bedrock chests from every floor like a CS case.",
-						Settings::caseOpening, OptionCatalogue::setCaseOpening),
-				new SwitchOption("Case Opening in Croesus", "Opens cases at Croesus too, and hides what is inside until you open them.",
-						Settings::caseInCroesus, Settings::setCaseInCroesus)
-						.greyedOutUnless(Settings::caseOpening, NEEDS_CASE_OPENING)));
+		return List.of(
+				new OptionGroup("Animation", OptionGroup.LEFT,
+						new DropdownOption("Drop Animation", dungeonAnimations::hint, dungeonAnimations),
+						new SwitchOption("Show Item Name", "Shows the drop title and the item's name above it.",
+								Settings::dungeonNames, Settings::setDungeonNames)
+								.greyedOutUnless(Settings::dungeonsAnimated, NEEDS_ANIMATION)
+								.greyedOutUnless(() -> Settings.dungeonAnimation() != Settings.Animation.PIRATE, NEEDS_TOTEM),
+						new SwitchOption("High Class Archfiend Helmet",
+								"Plays a special animation when your helmet doubles or deletes a rare dungeon drop.",
+								Settings::dungeonHelmet, Settings::setDungeonHelmet)
+								.greyedOutUnless(Settings::dungeonsAnimated, NEEDS_ANIMATION)),
+				new OptionGroup("Reward Chests", OptionGroup.RIGHT,
+						new SwitchOption("Case Opening", "Opens Obsidian and Bedrock chests from every floor like a CS case.",
+								Settings::caseOpening, OptionCatalogue::setCaseOpening),
+						new SwitchOption("Case Opening in Croesus", "Opens cases at Croesus too, and hides what is inside until you open them.",
+								Settings::caseInCroesus, Settings::setCaseInCroesus)
+								.greyedOutUnless(Settings::caseOpening, NEEDS_CASE_OPENING)));
 	}
 
 	List<OptionGroup> extras() {

@@ -22,17 +22,25 @@ public enum PopupShape {
 	WING_BLOCK(new ShapeArea(-236, -155, -81, -49)),
 	WING_STREAK(new ShapeArea(-456, -136, -96, -89)),
 	NAME_GLOW(ShapeArea.around(1)),
-	CONFETTI(new ShapeArea(0, 0, 1, 1));
+	CONFETTI(new ShapeArea(0, 0, 1, 1)),
+	GIZMO_WING(new ShapeArea(-112, -234, 84, 4), Gold.NONE),
+	GIZMO_GLOW(ShapeArea.around(1), Gold.NONE);
+
+	private enum Gold { OWN_COLOURS, NONE }
 
 	private final ShapeArea area;
 	private final RenderPipeline dyePipeline;
 	private final RenderPipeline goldPipeline;
 
 	PopupShape(ShapeArea area) {
+		this(area, Gold.OWN_COLOURS);
+	}
+
+	PopupShape(ShapeArea area, Gold gold) {
 		this.area = area;
 		String shader = "popup_" + name().toLowerCase(Locale.ROOT);
 		dyePipeline = RenderPipelines.registerOptional(builder(shader).withLocation(Dyeluxe.id("pipeline/" + shader)).build());
-		goldPipeline = RenderPipelines.registerOptional(builder(shader).withLocation(Dyeluxe.id("pipeline/" + shader + "_gold"))
+		goldPipeline = gold == Gold.NONE ? dyePipeline : RenderPipelines.registerOptional(builder(shader).withLocation(Dyeluxe.id("pipeline/" + shader + "_gold"))
 				.withShaderDefine("TOKEN_GOLD").build());
 	}
 

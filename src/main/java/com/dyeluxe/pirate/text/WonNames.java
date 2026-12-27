@@ -1,4 +1,4 @@
-package com.dyeluxe.pirate.layer;
+package com.dyeluxe.pirate.text;
 
 import com.dyeluxe.pirate.subject.WonItem;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -9,8 +9,9 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
-final class WonNames {
+public final class WonNames {
 	private static final int GOLD = 0xFFAA00;
+	private static final int WHITE = 0xFFFFFF;
 	private static final double WIDEST_ROW = 1080;
 	private static final double HIGHEST = 112;
 	private static final double FROM_ROW_TO_ROW = 1.45;
@@ -23,9 +24,9 @@ final class WonNames {
 	private List<NameRow> rows;
 	private double size;
 
-	WonNames(List<WonItem> items, double fullHeight) {
+	public WonNames(List<WonItem> items, double fullHeight) {
 		this.fullHeight = fullHeight;
-		copiesByName(items).forEach((name, copies) -> names.add(nameRow(name, copies, items.getFirst())));
+		copiesByName(items).forEach((name, copies) -> names.add(nameRow(name, copies, colourOf(name, items))));
 		size = Math.min(1, WIDEST_ROW / names.stream().mapToDouble(name -> name.width(fullHeight)).max().orElse(1));
 		rows = wrapped();
 		while (rows.size() > 1 && height(fullHeight) > HIGHEST && size > SMALLEST) {
@@ -37,15 +38,23 @@ final class WonNames {
 	private static Map<String, Integer> copiesByName(List<WonItem> items) {
 		Map<String, Integer> copies = new LinkedHashMap<>();
 		for (WonItem item : items) {
-			String name = item.subject().name().toUpperCase(Locale.ROOT);
+			String name = shown(item);
 			copies.merge(name, item.isDoubled() ? 2 : 1, Integer::sum);
 		}
 		return copies;
 	}
 
-	private static NameRow nameRow(String name, int copies, WonItem item) {
+	private static int colourOf(String name, List<WonItem> items) {
+		return items.stream().filter(item -> shown(item).equals(name)).findFirst().orElseThrow().subject().colours().name();
+	}
+
+	private static String shown(WonItem item) {
+		return item.subject().name().toUpperCase(Locale.ROOT);
+	}
+
+	private static NameRow nameRow(String name, int copies, int colour) {
 		NameRow row = new NameRow();
-		row.add(BigText.bold(name), item.subject().colours().name());
+		row.add(BigText.bold(name), colour);
 		if (copies > 1) row.add(BigText.bold(" x" + copies), GOLD);
 		return row;
 	}
@@ -60,7 +69,7 @@ final class WonNames {
 				made.add(current);
 				current = new NameRow();
 			}
-			if (!current.isEmpty()) current.add(AND, PopupFrame.WHITE);
+			if (!current.isEmpty()) current.add(AND, WHITE);
 			current.addAll(name);
 		}
 		made.add(current);
@@ -71,23 +80,23 @@ final class WonNames {
 		return (1 + (rows.size() - 1) * FROM_ROW_TO_ROW) * nameHeight * size;
 	}
 
-	int rowCount() {
+	public int rowCount() {
 		return rows.size();
 	}
 
-	double halfWidth(double nameHeight) {
+	public double halfWidth(double nameHeight) {
 		return rows.stream().mapToDouble(row -> row.width(nameHeight * size)).max().orElse(0) / 2;
 	}
 
-	double tallerBy(double nameHeight) {
+	public double tallerBy(double nameHeight) {
 		return Math.max(0, height(nameHeight) - nameHeight);
 	}
 
-	double halfHeight(double nameHeight) {
+	public double halfHeight(double nameHeight) {
 		return height(nameHeight) / 2;
 	}
 
-	void draw(GuiGraphicsExtractor graphics, double middle, double nameHeight, double opacity) {
+	public void draw(GuiGraphicsExtractor graphics, double middle, double nameHeight, double opacity) {
 		double letterHeight = nameHeight * size;
 		double rowMiddle = middle - height(nameHeight) / 2 + letterHeight / 2;
 		for (NameRow row : rows) {

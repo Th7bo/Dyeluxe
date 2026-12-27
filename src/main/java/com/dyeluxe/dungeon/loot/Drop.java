@@ -2,7 +2,6 @@ package com.dyeluxe.dungeon.loot;
 
 import com.dyeluxe.dye.DyeLooks;
 import com.dyeluxe.item.DropItem;
-import com.dyeluxe.render.HeadItem;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.SkinManager;
 import net.minecraft.world.item.ItemStack;
@@ -142,6 +141,10 @@ public enum Drop {
 		this.item = item;
 	}
 
+	public DropItem item() {
+		return item;
+	}
+
 	public ItemStack stack() {
 		return item.stack(name());
 	}
@@ -164,8 +167,6 @@ public enum Drop {
 
 	public static void warmHeads() {
 		SkinManager skins = Minecraft.getInstance().getSkinManager();
-		for (Drop drop : values()) {
-			if (drop.item.skin() != null) skins.get(HeadItem.profile(drop.name(), drop.item.skin()));
-		}
+		for (Drop drop : values()) drop.item.warmHead(drop.name(), skins);
 	}
 }

@@ -2,6 +2,7 @@ package com.dyeluxe.pirate.layer;
 
 import com.dyeluxe.pirate.shape.PopupShape;
 import com.dyeluxe.pirate.shape.ShapeBrush;
+import com.dyeluxe.pirate.table.TableCard;
 import com.dyeluxe.pirate.timeline.CardMotion;
 import com.dyeluxe.pirate.timeline.SpinMotion;
 import com.dyeluxe.pirate.timeline.StageMotion;
@@ -25,12 +26,12 @@ final class TokenLayer {
 		Matrix3x2fStack pose = graphics.pose();
 		for (TableCard card : cards) {
 			pose.pushMatrix();
-			pose.translate((float) card.middleX, (float) card.middleY);
-			pose.scale((float) card.size);
+			pose.translate((float) card.middleX(), (float) card.middleY());
+			pose.scale((float) card.size());
 			pose.translate(0, (float) -aboveMiddle);
 			pose.pushMatrix();
 			pose.translate(0, (float) SpinMotion.upDown(time));
-			card.picture.draw(graphics, width, SpinMotion.turn(time), frame.fade);
+			card.picture().draw(graphics, width, SpinMotion.turn(time), frame.fade);
 			pose.popMatrix();
 			pose.scale((float) (width / 2), (float) (width / 2));
 			ShapeBrush.draw(graphics, PopupShape.HEAT, frame.colours, frame.fade * TokenMotion.heat(time));

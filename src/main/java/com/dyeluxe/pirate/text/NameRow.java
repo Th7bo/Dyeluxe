@@ -1,4 +1,4 @@
-package com.dyeluxe.pirate.layer;
+package com.dyeluxe.pirate.text;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 

@@ -9,6 +9,7 @@ import com.dyeluxe.dye.DyeLooks;
 import com.dyeluxe.hypixel.Hypixel;
 import com.dyeluxe.pirate.HeldChat;
 import com.dyeluxe.pirate.PiratePopup;
+import com.dyeluxe.dungeon.drop.DungeonDrops;
 import com.dyeluxe.slayer.SlayerDrops;
 import com.dyeluxe.totem.PopMode;
 import com.dyeluxe.totem.TotemPop;
@@ -24,6 +25,7 @@ public final class DyeDrops {
 	public static boolean onServerMessage(Component message) {
 		if (!Hypixel.featuresOn()) return true;
 		SlayerDrops.onMessage(message);
+		DungeonDrops.onMessage(message);
 		return showInChat(message, true);
 	}
 

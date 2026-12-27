@@ -1,8 +1,10 @@
 package com.dyeluxe.pirate;
 
-import com.dyeluxe.pirate.layer.PopupScene;
+import com.dyeluxe.pirate.gizmo.GizmoScene;
+import com.dyeluxe.pirate.layer.TokenScene;
 import com.dyeluxe.pirate.subject.WonItems;
 import com.dyeluxe.pirate.timeline.PopupClock;
+import com.dyeluxe.pirate.timeline.PopupPace;
 import com.dyeluxe.totem.PopMode;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -26,7 +28,7 @@ final class PopupShow {
 	PopupShow(WonItems items, boolean lootshared, PopupExtras extras) {
 		this.items = items;
 		clock = items.pace().clock();
-		scene = new PopupScene(items, lootshared);
+		scene = items.pace() == PopupPace.GIZMO ? new GizmoScene(items) : new TokenScene(items, lootshared);
 		this.extras = extras;
 	}
 

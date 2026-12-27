@@ -5,6 +5,8 @@ import com.dyeluxe.pirate.shape.ShapeArea;
 import com.dyeluxe.pirate.shape.ShapeBrush;
 import com.dyeluxe.pirate.shape.ShapeDetails;
 import com.dyeluxe.pirate.subject.WonItem;
+import com.dyeluxe.pirate.text.BigText;
+import com.dyeluxe.pirate.text.WonNames;
 import com.dyeluxe.pirate.timeline.TitleMotion;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import org.joml.Matrix3x2fStack;

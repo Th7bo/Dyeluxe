@@ -1,18 +1,20 @@
-package com.dyeluxe.pirate.layer;
+package com.dyeluxe.pirate.table;
 
 import com.dyeluxe.pirate.subject.PopupPicture;
 import net.minecraft.util.Mth;
 
-final class TableCard {
-	final PopupPicture picture;
+public final class TableCard {
+	private final PopupPicture picture;
 	final boolean breaks;
+	private final CardRoom room;
 	private final int place;
 	private final int placeAfterBreak;
-	double middleX;
-	double middleY;
-	double size;
+	private double middleX;
+	private double middleY;
+	private double size;
 
-	TableCard(PopupPicture picture, boolean breaks, int place, int placeAfterBreak) {
+	TableCard(CardRoom room, PopupPicture picture, boolean breaks, int place, int placeAfterBreak) {
+		this.room = room;
 		this.picture = picture;
 		this.breaks = breaks;
 		this.place = place;
@@ -29,7 +31,23 @@ final class TableCard {
 			endSize = Mth.lerp(regrouped, endSize, after.size());
 		}
 		middleX = spread * endX;
-		middleY = Mth.lerp(spread, PopupFrame.CARD_Y, endY);
+		middleY = Mth.lerp(spread, room.middleY(), endY);
 		size = Mth.lerp(spread, 1, endSize);
+	}
+
+	public PopupPicture picture() {
+		return picture;
+	}
+
+	public double middleX() {
+		return middleX;
+	}
+
+	public double middleY() {
+		return middleY;
+	}
+
+	public double size() {
+		return size;
 	}
 }

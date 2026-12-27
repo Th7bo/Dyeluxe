@@ -4,6 +4,7 @@ import com.dyeluxe.pirate.shape.PopupShape;
 import com.dyeluxe.pirate.shape.ShapeArea;
 import com.dyeluxe.pirate.shape.ShapeBrush;
 import com.dyeluxe.pirate.shape.ShapeDetails;
+import com.dyeluxe.pirate.table.TableCard;
 import com.dyeluxe.pirate.timeline.ImpactMotion;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import org.joml.Matrix3x2fStack;
@@ -32,7 +33,7 @@ final class ImpactLayer {
 		boolean crowded = cards.size() > MOST_SEPARATE_RINGS;
 		double joined = crowded ? progress(outer, RINGS_START_JOINING, RINGS_ARE_JOINED) : 0;
 		if (joined < 1) {
-			for (TableCard card : cards) drawRing(graphics, frame, card.middleX, card.middleY, card.size, 1 - joined);
+			for (TableCard card : cards) drawRing(graphics, frame, card.middleX(), card.middleY(), card.size(), 1 - joined);
 		}
 		if (joined > 0) drawRing(graphics, frame, 0, PopupFrame.CARD_Y, 1, joined);
 	}

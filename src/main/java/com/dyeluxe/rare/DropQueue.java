@@ -1,15 +1,15 @@
-package com.dyeluxe.slayer;
+package com.dyeluxe.rare;
 
 import com.dyeluxe.totem.ItemRow;
 import com.dyeluxe.totem.PopMode;
 
 import java.util.ArrayList;
-import java.util.EnumMap;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
 
-final class SlayerQueue {
+final class DropQueue {
 	private static final long EARLY_RESULT_KEPT_FOR = TimeUnit.SECONDS.toNanos(1);
 	private static final int WAIT_FOR_MORE_TICKS = 2;
 	private static final int WAIT_FOR_SKINS_TICKS = 20;
@@ -18,11 +18,11 @@ final class SlayerQueue {
 
 	private record EarlyResult(PopMode mode, long at) {}
 
-	private final List<SlayerPop> waiting = new ArrayList<>();
-	private final Map<SlayerDrop, EarlyResult> earlyResults = new EnumMap<>(SlayerDrop.class);
+	private final List<DropPop> waiting = new ArrayList<>();
+	private final Map<RareDrop, EarlyResult> earlyResults = new HashMap<>();
 	private int ticksLeft;
 
-	void add(SlayerPop pop, long now) {
+	void add(DropPop pop, long now) {
 		if (waiting.size() >= MOST_WAITING) return;
 		if (waiting.isEmpty()) ticksLeft = WAIT_FOR_MORE_TICKS;
 		EarlyResult result = earlyResults.remove(pop.drop());
@@ -30,11 +30,11 @@ final class SlayerQueue {
 		waiting.add(hasResult ? pop.with(result.mode()) : pop);
 	}
 
-	boolean applyResult(SlayerHelmetResult result) {
-		return SlayerPop.applyResult(waiting, result);
+	boolean applyResult(HelmetResult result) {
+		return DropPop.applyResult(waiting, result);
 	}
 
-	void keepForLater(SlayerHelmetResult result, long now) {
+	void keepForLater(HelmetResult result, long now) {
 		earlyResults.put(result.drop(), new EarlyResult(result.mode(), now));
 	}
 
@@ -52,13 +52,13 @@ final class SlayerQueue {
 		return true;
 	}
 
-	List<SlayerPop> take(int mostShown) {
-		List<SlayerPop> row = new ArrayList<>();
+	List<DropPop> take(int mostShown) {
+		List<DropPop> row = new ArrayList<>();
 		while (!waiting.isEmpty() && row.size() < mostShown) row.add(waiting.removeFirst());
 		return row;
 	}
 
-	List<SlayerPop> waiting() {
+	List<DropPop> waiting() {
 		return waiting;
 	}
 

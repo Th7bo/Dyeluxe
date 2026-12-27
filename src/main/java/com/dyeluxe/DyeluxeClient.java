@@ -20,6 +20,7 @@ import com.dyeluxe.render.BigItem3D;
 import com.dyeluxe.render.Head3D;
 import com.dyeluxe.render.Item3D;
 import com.dyeluxe.render.Entity3D;
+import com.dyeluxe.dungeon.drop.DungeonDrops;
 import com.dyeluxe.slayer.SlayerDrops;
 import com.dyeluxe.totem.TotemPop;
 
@@ -43,6 +44,7 @@ public class DyeluxeClient implements ClientModInitializer {
 		PiratePopup.init();
 		TotemPop.init();
 		SlayerDrops.init();
+		DungeonDrops.init();
 		Head3D.init();
 		Entity3D.init();
 		Item3D.init();
