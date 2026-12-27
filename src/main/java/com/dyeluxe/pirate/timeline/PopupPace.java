@@ -3,8 +3,7 @@ package com.dyeluxe.pirate.timeline;
 import java.util.function.DoubleUnaryOperator;
 
 public enum PopupPace {
-	VIDEO(PopupClock.VIDEO, KickMotion.NONE, DoubleUnaryOperator.identity(), DoubleUnaryOperator.identity(),
-			DoubleUnaryOperator.identity(), DoubleUnaryOperator.identity()),
+	VIDEO(PopupClock.VIDEO, KickMotion.NONE, VideoBeats.ALL, VideoBeats.ALL, VideoBeats.ALL, VideoBeats.ALL),
 	JINGLE(PopupClock.JINGLE, KickMotion.ON_THE_JINGLE, JingleBeats.CARD, JingleBeats.TEXT,
 			JingleBeats.WINGS, JingleBeats.GHOST);
 

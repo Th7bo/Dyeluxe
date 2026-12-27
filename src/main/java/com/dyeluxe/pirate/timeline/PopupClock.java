@@ -3,8 +3,9 @@ package com.dyeluxe.pirate.timeline;
 import com.dyeluxe.effect.BlockBreak;
 
 public record PopupClock(double length, double aura, double breaksAt, double latestHelmetResult) {
-	static final PopupClock VIDEO = new PopupClock(10.3, 1.55, 1.95, 1.35);
-	static final PopupClock JINGLE = new PopupClock(9.1, 1.15, 1.75, 1.0);
+	static final double LENGTH = 9.1;
+	static final PopupClock VIDEO = new PopupClock(LENGTH, 1.55, 1.95, 1.35);
+	static final PopupClock JINGLE = new PopupClock(LENGTH, 1.15, 1.75, 1.0);
 
 	private static final double NAME_IS_SHOWN = 2.0;
 	private static final double SCREENSHOT = 3.6;

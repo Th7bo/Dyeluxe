@@ -18,7 +18,8 @@ public final class StageMotion {
 	private static final double RAYS_UPRIGHT_AT = Keyframes.secondsAt(192);
 
 	static final double FADE_STARTS = 10;
-	private static final TimeSpan FADE_OUT = new TimeSpan(FADE_STARTS, PopupClock.VIDEO.length());
+	static final double FADE_ENDS = 10.3;
+	private static final TimeSpan FADE_OUT = new TimeSpan(FADE_STARTS, FADE_ENDS);
 
 	private StageMotion() {}
 

@@ -50,8 +50,4 @@ final class CardTable {
 	List<TableCard> breaking() {
 		return breaking;
 	}
-
-	int size() {
-		return all.size();
-	}
 }

@@ -1,5 +1,6 @@
 package com.dyeluxe.pirate.layer;
 
+import com.dyeluxe.Dyeluxe;
 import com.dyeluxe.effect.BlockBreak;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -37,7 +38,15 @@ final class BrokenCards {
 			float left = (float) card.middleX - width / 2;
 			float top = (float) card.middleY - height / 2;
 			BlockBreak.burst(glass, left, top, width, height, width, true, random);
+			breakPicture(card, size, random);
+		}
+	}
+
+	private static void breakPicture(TableCard card, float size, Random random) {
+		try {
 			card.picture.breakAt((float) card.middleX, (float) card.middleY, size, random);
+		} catch (Exception error) {
+			Dyeluxe.LOGGER.warn("[Dyeluxe] Could not break the picture on a deleted card", error);
 		}
 	}
 }

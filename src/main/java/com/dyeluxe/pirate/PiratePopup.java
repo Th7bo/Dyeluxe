@@ -36,8 +36,8 @@ public final class PiratePopup {
 		});
 	}
 
-	public static void play(WonItems items) {
-		PopupShow started = new PopupShow(items, false, PopupExtras.NONE);
+	public static void play(WonItems items, PopupExtras extras) {
+		PopupShow started = new PopupShow(items, false, extras);
 		started.start();
 		show = started;
 	}

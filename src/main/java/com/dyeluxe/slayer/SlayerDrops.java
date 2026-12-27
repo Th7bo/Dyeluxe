@@ -4,6 +4,7 @@ import com.dyeluxe.Dyeluxe;
 import com.dyeluxe.config.Settings;
 import com.dyeluxe.pirate.PiratePopup;
 import com.dyeluxe.pirate.subject.WonItems;
+import com.dyeluxe.slayer.sound.JerryBoxSound;
 import com.dyeluxe.totem.ItemRow;
 import com.dyeluxe.totem.PopMode;
 import com.dyeluxe.totem.SmallItem;
@@ -111,7 +112,7 @@ public final class SlayerDrops {
 
 	private static void playPirateToken(List<SlayerPop> pops) {
 		showing = List.of();
-		PiratePopup.play(new WonItems(pops.stream().map(SlayerPop::wonItem).toList()));
+		PiratePopup.play(new WonItems(pops.stream().map(SlayerPop::wonItem).toList()), new JerryBoxSound());
 	}
 
 	private static List<SmallItem> items() {
