@@ -2,7 +2,7 @@ package com.dyeluxe.pirate.shape;
 
 import com.dyeluxe.mixin.GuiGraphicsExtractorAccessor;
 import com.dyeluxe.render.Easing;
-import com.mojang.blaze3d.systems.RenderSystem;
+import com.dyeluxe.render.OptionalPipelines;
 import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -43,7 +43,7 @@ public final class ShapeBrush {
 	private static void draw(GuiGraphicsExtractor graphics, RenderPipeline pipeline, ShapeArea area, boolean mirrored,
 			int colour, double opacity, ShapeDetails details) {
 		int alpha = (int) Math.round(Easing.clamp(opacity) * SOLID);
-		if (alpha == 0 || RenderSystem.getCompiledPipelineNullable(pipeline) == null) return;
+		if (alpha == 0 || !OptionalPipelines.works(pipeline)) return;
 		Matrix3x2f pose = new Matrix3x2f(graphics.pose());
 		double pixelsPerUnit = Minecraft.getInstance().getWindow().getHeight() / (double) graphics.guiHeight();
 		double pixelsAcross = Math.hypot(pose.m00, pose.m01) * pixelsPerUnit;

@@ -42,7 +42,7 @@ public final class TotemPop {
 	public static void play(Minecraft client, ItemStack stack, String dyeName, PopMode popMode, boolean lootshared) {
 		next = popMode;
 		SPARKLE.prepare(lootshared);
-		client.player.displayItemActivation(stack);
+		ItemPop.start(client, stack);
 		dye = dyeName;
 		SCREENSHOT.takeSoon(dyeName);
 		dyeWaitingForResult = mode == PopMode.NONE ? dyeName : null;
@@ -51,8 +51,8 @@ public final class TotemPop {
 	public static void playSmall(Minecraft client, List<SmallItem> items) {
 		changeSmall(items);
 		next = PopMode.SMALL;
-		client.player.displayItemActivation(items.get(0).stack());
-		itemHeight = PopHeight.of(client, items, client.player.itemActivation().offY());
+		ItemPop.start(client, items.get(0).stack());
+		itemHeight = PopHeight.of(client, items, ItemPop.now(client).offY());
 	}
 
 	public static void changeSmall(List<SmallItem> items) {
@@ -85,7 +85,7 @@ public final class TotemPop {
 	}
 
 	private static boolean beforePeak(Minecraft client) {
-		var activation = client.player.itemActivation();
+		ItemPop activation = ItemPop.now(client);
 		return activation.isActive() && TotemCurve.beforePeak(activation.ticks());
 	}
 

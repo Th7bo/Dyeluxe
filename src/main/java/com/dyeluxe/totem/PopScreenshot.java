@@ -20,7 +20,7 @@ final class PopScreenshot {
 	void tick(Minecraft client) {
 		String wanted = dye;
 		if (wanted == null || client.player == null) return;
-		var activation = client.player.itemActivation();
+		ItemPop activation = ItemPop.now(client);
 		if (!activation.isActive()) {
 			dye = null;
 			return;

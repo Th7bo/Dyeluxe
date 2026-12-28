@@ -1,5 +1,5 @@
 plugins {
-	id 'net.fabricmc.fabric-loom' version "${loom_version}"
+	id 'net.fabricmc.fabric-loom'
 }
 
 version = "${project.mod_version}+${project.minecraft_version}"
@@ -43,8 +43,26 @@ test {
 
 processResources {
 	inputs.property "version", project.version
+	inputs.property "minecraft_version", project.minecraft_version
 	filesMatching("fabric.mod.json") {
-		expand "version": project.version
+		expand "version": project.version, "minecraft_version": project.minecraft_version
+	}
+	if (stonecutter.eval(stonecutter.current.version, "<26.3")) {
+		// 26.2 links shaders by name and has its own include directive.
+		filesMatching("assets/dyeluxe/shaders/**") {
+			filter { line ->
+				line.startsWith("#extension GL_ARB_separate_shader_objects") ? "" : line
+						.replace("#include <", "#moj_import <")
+						.replaceFirst(/^layout\(location = \d+\) /, "")
+			}
+		}
+		def legacyMixins = ["GameRendererAccessor", "ScreenEffectRendererAccessor", "ShaderManagerMixin"]
+		inputs.property "legacyMixins", legacyMixins
+		filesMatching("dyeluxe.mixins.json") {
+			filter { line ->
+				line.contains('"client": [') ? line + legacyMixins.collect { "\n    \"legacy.${it}\"," }.join() : line
+			}
+		}
 	}
 }
 
@@ -59,7 +77,7 @@ java {
 
 jar {
 	inputs.property "archivesName", project.base.archivesName
-	from("LICENSE") {
+	from(rootProject.file("LICENSE")) {
 		rename { "LICENSE_${inputs.properties.archivesName}" }
 	}
 }

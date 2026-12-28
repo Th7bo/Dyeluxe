@@ -82,9 +82,9 @@ final class LootshareSparkle {
 
 	void draw(GuiGraphicsExtractor graphics, DeltaTracker delta) {
 		if (!on) return;
-		var player = Minecraft.getInstance().player;
-		if (player == null) return;
-		var pop = player.itemActivation();
+		Minecraft client = Minecraft.getInstance();
+		if (client.player == null) return;
+		ItemPop pop = ItemPop.now(client);
 		if (!pop.isActive()) {
 			on = false;
 			return;

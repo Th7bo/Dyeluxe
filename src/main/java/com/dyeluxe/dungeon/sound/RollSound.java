@@ -10,7 +10,7 @@ import net.minecraft.client.sounds.SoundBufferLibrary;
 import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.client.sounds.WeighedSoundEvents;
 import net.minecraft.resources.Identifier;
-import net.minecraft.server.packs.resources.ResourceManager;
+import net.minecraft.server.packs.resources.ResourceProvider;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Util;
 import net.minecraft.util.valueproviders.ConstantFloat;
@@ -42,7 +42,11 @@ public final class RollSound extends AbstractSoundInstance {
 
 	public static CompletableFuture<float[]> mixTick() {
 		if (mixedTick == null) {
-			ResourceManager vanilla = Minecraft.getInstance().getVanillaPackResources().asResourceManager();
+			//? if >=26.3 {
+			ResourceProvider vanilla = Minecraft.getInstance().getVanillaPackResources().asResourceManager();
+			//?} else {
+			/*ResourceProvider vanilla = Minecraft.getInstance().getVanillaPackResources().asProvider();
+			*///?}
 			mixedTick = CompletableFuture.supplyAsync(() -> SoundMixer.mix(vanilla, ClackFile.read()), Util.nonCriticalIoPool());
 		}
 		return mixedTick;
@@ -62,8 +66,13 @@ public final class RollSound extends AbstractSoundInstance {
 	}
 
 	@Override
+	//? if >=26.3 {
 	public WeighedSoundEvents getOrResolve(SoundManager manager) {
 		soundEvent = new WeighedSoundEvents(NAME, null);
+	//?} else {
+	/*public WeighedSoundEvents resolve(SoundManager manager) {
+		WeighedSoundEvents soundEvent = new WeighedSoundEvents(NAME, null);
+	*///?}
 		soundEvent.addSound(SOUND);
 		return soundEvent;
 	}

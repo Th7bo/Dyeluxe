@@ -121,10 +121,14 @@ public final class AutoScreenshot {
 
 	private static void copyToClipboard(File file) {
 		try {
+			//? if >=26.3 {
 			byte[] png = Files.readAllBytes(file.toPath());
 			boolean windows = Util.getPlatform() == Util.OS.WINDOWS;
 			byte[] picture = windows ? Bitmap.fromPng(png) : png;
 			Minecraft.getInstance().execute(() -> ImageClipboard.set(windows ? "image/bmp" : "image/png", picture));
+			//?} else {
+			/*ImageClipboard.set(file);
+			*///?}
 		} catch (Exception error) {
 			Dyeluxe.LOGGER.error("[Dyeluxe] Auto screenshot: couldn't copy it to the clipboard", error);
 		}

@@ -81,11 +81,21 @@ public final class Head3D {
 			client.gameRenderer.lighting().setupFor(Lighting.Entry.ITEMS_3D);
 			pose.translate(head.offsetX(), head.offsetY(), 0);
 			pose.scale(head.size(), head.size(), head.size());
+			//? if >=26.3 {
 			pose.rotateDegrees(Axis.ZP, head.angle().roll());
 			pose.rotateDegrees(Axis.XP, head.angle().pitch());
 			pose.rotateDegrees(Axis.YP, head.angle().yaw());
+			//?} else {
+			/*pose.mulPose(Axis.ZP.rotationDegrees(head.angle().roll()));
+			pose.mulPose(Axis.XP.rotationDegrees(head.angle().pitch()));
+			pose.mulPose(Axis.YP.rotationDegrees(head.angle().yaw()));
+			*///?}
 			pose.translate(0, HALF_HEAD_HEIGHT, 0);
+			//? if >=26.3 {
 			collector.submitModel(model, Unit.INSTANCE, pose, head.skin(), LightCoordsUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, 0);
+			//?} else {
+			/*collector.submitModel(model, Unit.INSTANCE, pose, head.skin(), LightCoordsUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, 0, null);
+			*///?}
 		}
 	}
 }

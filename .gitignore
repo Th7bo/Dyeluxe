@@ -5,6 +5,10 @@
 !/docs/
 !/build.gradle
 !/settings.gradle
+!/stonecutter.gradle
+!/versions/
+/versions/*/*
+!/versions/*/gradle.properties
 !/gradle.properties
 !/gradlew
 !/gradlew.bat

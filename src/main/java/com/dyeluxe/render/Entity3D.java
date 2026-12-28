@@ -56,7 +56,11 @@ public final class Entity3D {
 			client.gameRenderer.lighting().setupFor(Lighting.Entry.ENTITY_IN_UI);
 			Quaternionf tilt = new Quaternionf().rotateX(-state.tilt());
 			pose.translate(state.offsetX(), state.offsetY(), 0);
+			//? if >=26.3 {
 			pose.rotate(new Quaternionf().rotateZ(HALF_TURN).mul(tilt));
+			//?} else {
+			/*pose.mulPose(new Quaternionf().rotateZ(HALF_TURN).mul(tilt));
+			*///?}
 			CameraRenderState camera = new CameraRenderState();
 			camera.orientation = tilt.conjugate(new Quaternionf()).rotateY(HALF_TURN);
 			client.getEntityRenderDispatcher().submit(state.entity(), camera, 0, 0, 0, pose, collector);
