@@ -2,6 +2,10 @@ package com.dyeluxe.badge;
 
 import net.minecraft.network.chat.Component;
 
-interface Badge {
+public interface Badge {
 	Component shown();
+
+	default boolean isReady() {
+		return true;
+	}
 }
