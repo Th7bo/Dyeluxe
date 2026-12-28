@@ -14,7 +14,6 @@ public final class PopupCard {
 	private static final int WIDTH = 400;
 	private static final int HEIGHT = 250;
 	private static final int SCREEN_GAP = 4;
-	private static final int BORDER = 1;
 	private static final int CORNER = 4;
 	private static final int BAR_HEIGHT = 24;
 	private static final int ACCENT_LINE = 1;
@@ -85,13 +84,14 @@ public final class PopupCard {
 	}
 
 	private void drawFrame(boolean canHover) {
+		int line = draw.line();
 		int radius = draw.pixels(CORNER);
-		int left = card.left() + BORDER;
-		int top = card.top() + BORDER;
-		int right = card.right() - BORDER;
+		int left = card.left() + line;
+		int top = card.top() + line;
+		int right = card.right() - line;
 		int barBottom = top + draw.pixels(BAR_HEIGHT);
-		draw.framed(card.left(), card.top(), card.right(), card.bottom(), radius, Palette.BORDER, Palette.POPUP);
-		draw.roundTop(left, top, right, barBottom, radius - BORDER, Palette.HEADER);
+		draw.framed(card.left(), card.top(), card.right(), card.bottom(), radius, Palette.PANEL_LINE, Palette.POPUP);
+		draw.roundTop(left, top, right, barBottom, radius - line, Palette.HEADER);
 		draw.fill(left, barBottom, right, barBottom + draw.pixels(ACCENT_LINE), accent.line());
 		draw.text(title, left + draw.pixels(TITLE_LEFT), top + draw.pixels(TITLE_TOP), Palette.NAME, true);
 
@@ -122,7 +122,7 @@ public final class PopupCard {
 	}
 
 	public int top() {
-		return card.top() + BORDER + draw.pixels(BAR_HEIGHT + ACCENT_LINE + PADDING);
+		return card.top() + draw.line() + draw.pixels(BAR_HEIGHT + ACCENT_LINE + PADDING);
 	}
 
 	public int bottom() {

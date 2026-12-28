@@ -77,7 +77,6 @@ public final class HoverHint {
 		int right = left + width;
 		int bottom = top + height;
 		int radius = draw.pixels(CORNER_RADIUS);
-		draw.round(left - 1, top - 1, right + 1, bottom + 1, radius + 1, Palette.OUTLINE);
 		draw.framed(left, top, right, bottom, radius, Palette.PANEL_LINE, Palette.PANEL);
 		int textLeft = left + BORDER + draw.pixels(SIDE_PADDING);
 		int textTop = top + BORDER + draw.pixels(TOP_PADDING);

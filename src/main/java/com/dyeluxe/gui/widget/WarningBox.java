@@ -39,14 +39,15 @@ public final class WarningBox {
 		int bottom = top + height;
 		int barRight = left + draw.pixels(BAR_WIDTH);
 		int radius = draw.pixels(CORNER_RADIUS);
+		int line = draw.line();
 		draw.roundSlice(left, top, right, bottom, radius, left, barRight, Palette.WARNING_BAR);
 		draw.roundSlice(left, top, right, bottom, radius, barRight, right, Palette.WARNING_EDGE);
-		draw.roundSlice(left + 1, top + 1, right - 1, bottom - 1, radius - 1, barRight, right - 1, Palette.WARNING);
+		draw.roundSlice(left + line, top + line, right - line, bottom - line, radius - line, barRight, right - line, Palette.WARNING);
 
 		int textTop = top + draw.pixels(TOP_PADDING);
 		draw.text(mark, barRight + draw.pixels(SIDE_PADDING), textTop, Palette.WARNING_BAR, true);
-		for (int line = 0; line < lines.size(); line++) {
-			draw.text(lines.get(line), left + textLeft(), textTop + line * draw.pixels(TEXT_LINE), Palette.NAME, true);
+		for (int row = 0; row < lines.size(); row++) {
+			draw.text(lines.get(row), left + textLeft(), textTop + row * draw.pixels(TEXT_LINE), Palette.NAME, true);
 		}
 	}
 }

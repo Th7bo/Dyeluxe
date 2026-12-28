@@ -142,7 +142,6 @@ final class DyeTooltip {
 		int border = ColourMix.mix(Palette.BORDER, dye.textColour(), DYE_IN_BORDER);
 		int background = ColourMix.mix(Palette.BACKGROUND, dye.textColour(), DYE_IN_BACKGROUND);
 		int insideRadius = Math.max(0, radius - (EDGE - 1));
-		draw.round(left, top, right, bottom, radius + 1, Palette.OUTLINE);
 		draw.round(left + 1, top + 1, right - 1, bottom - 1, radius, border);
 		draw.round(left + EDGE, top + EDGE, right - EDGE, bottom - EDGE, insideRadius, background);
 	}

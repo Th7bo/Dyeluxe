@@ -47,7 +47,10 @@ public final class PixelIcons {
 
 	public static void colourSquare(Painter draw, int iconLeft, int iconTop, int rgb) {
 		int size = draw.pixels(COLOUR_SQUARE);
-		draw.framed(iconLeft, iconTop, iconLeft + size, iconTop + size, draw.pixels(1), Palette.SQUARE_EDGE, BLACK | rgb);
+		int right = iconLeft + size;
+		int bottom = iconTop + size;
+		draw.round(iconLeft, iconTop, right, bottom, draw.pixels(1), Palette.SQUARE_EDGE);
+		draw.round(iconLeft + 1, iconTop + 1, right - 1, bottom - 1, draw.pixels(1) - 1, BLACK | rgb);
 	}
 
 	private static void picture(Painter draw, String[] rows, int iconLeft, int iconTop, int firstColumn, int firstRow, int colour) {

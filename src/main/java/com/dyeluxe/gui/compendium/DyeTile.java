@@ -30,7 +30,7 @@ final class DyeTile {
 	}
 
 	int height(int nameLines) {
-		return 2 + draw.pixels(PICTURE_HEIGHT) + lineHeight() + nameHeight(nameLines);
+		return 2 * draw.line() + draw.pixels(PICTURE_HEIGHT) + lineHeight() + nameHeight(nameLines);
 	}
 
 	private int lineHeight() {
@@ -43,20 +43,21 @@ final class DyeTile {
 
 	void draw(DyeEntry dye, DyeCount count, List<FormattedCharSequence> name, HeadSpin spin, boolean hovered,
 			int left, int top, int right, int bottom) {
+		int line = draw.line();
 		int nameLines = Math.max(1, name.size());
-		int stripTop = bottom - 1 - lineHeight() - nameHeight(nameLines);
+		int stripTop = bottom - line - lineHeight() - nameHeight(nameLines);
 		int radius = draw.pixels(CORNER_RADIUS);
 		draw.framed(left, top, right, bottom, radius, Palette.TILE_EDGE, Palette.TILE);
-		if (hovered) draw.roundTop(left + 1, top + 1, right - 1, stripTop, radius - 1, Palette.ART_HOVER);
+		if (hovered) draw.roundTop(left + line, top + line, right - line, stripTop, radius - line, Palette.ART_HOVER);
 		int centreX = left + (right - left) / 2;
-		int centreY = top + 1 + (stripTop - top - 1) / 2;
+		int centreY = top + line + (stripTop - top - line) / 2;
 		drawHead(dye, count.none(), spin, centreX, centreY);
-		drawStrip(dye, count.none(), left + 1, stripTop, right - 1, bottom - 1);
+		drawStrip(dye, count.none(), left + line, stripTop, right - line, bottom - line);
 
 		int textTop = stripTop + lineHeight();
 		int textRoom = nameHeight(nameLines);
-		drawName(dye, count.none(), name, left + 1 + draw.pixels(PADDING), textTop, textRoom);
-		if (count.known()) drawCount(count, right - 1 - draw.pixels(PADDING), textTop, textRoom);
+		drawName(dye, count.none(), name, left + line + draw.pixels(PADDING), textTop, textRoom);
+		if (count.known()) drawCount(count, right - line - draw.pixels(PADDING), textTop, textRoom);
 	}
 
 	private void drawHead(DyeEntry dye, boolean notFound, HeadSpin spin, int centreX, int centreY) {
@@ -70,7 +71,7 @@ final class DyeTile {
 	private void drawStrip(DyeEntry dye, boolean notFound, int left, int top, int right, int bottom) {
 		int strip = notFound ? Palette.STRIP : ColourMix.mix(Palette.STRIP, dye.textColour(), DYE_IN_STRIP);
 		int line = notFound ? Palette.STRIP_LINE_GONE : ColourMix.mix(Palette.STRIP_LINE, dye.textColour(), DYE_IN_LINE);
-		draw.roundBottom(left, top, right, bottom, draw.pixels(CORNER_RADIUS) - 1, strip);
+		draw.roundBottom(left, top, right, bottom, draw.pixels(CORNER_RADIUS) - draw.line(), strip);
 		draw.fill(left, top, right, top + lineHeight(), line);
 	}
 
