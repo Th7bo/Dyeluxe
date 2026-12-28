@@ -64,19 +64,27 @@ final class ImageClipboard {
 
 	private ImageClipboard() {}
 
-	static void set(File png) throws IOException, InterruptedException {
-		ProcessBuilder builder = new ProcessBuilder(command());
+	// Returns what went wrong, or null if the picture was copied.
+	static String set(File png) throws InterruptedException {
+		List<String> command = command();
+		String tool = command.getFirst();
+		ProcessBuilder builder = new ProcessBuilder(command);
 		builder.environment().put(FILE, png.getPath());
 		builder.redirectInput(png);
 		builder.redirectOutput(ProcessBuilder.Redirect.DISCARD);
 		builder.redirectError(ProcessBuilder.Redirect.DISCARD);
-		Process process = builder.start();
+		Process process;
+		try {
+			process = builder.start();
+		} catch (IOException error) {
+			Dyeluxe.LOGGER.warn("[Dyeluxe] Could not start {}", tool, error);
+			return "could not start " + tool + ", is it installed?";
+		}
 		if (!process.waitFor(LONGEST_SECONDS, TimeUnit.SECONDS)) {
 			process.destroy();
-			Dyeluxe.LOGGER.warn("[Dyeluxe] Could not copy the screenshot: {} took too long", command().getFirst());
-		} else if (process.exitValue() != 0) {
-			Dyeluxe.LOGGER.warn("[Dyeluxe] Could not copy the screenshot: {} failed with {}", command().getFirst(), process.exitValue());
+			return tool + " took too long";
 		}
+		return process.exitValue() == 0 ? null : tool + " failed with exit code " + process.exitValue();
 	}
 
 	private static List<String> command() {

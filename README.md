@@ -13,4 +13,4 @@ Open the menu with `/dyeluxe`, `/dl` or Mod Menu.
 
 <p align="center"><img src="docs/compendium.png" width="720" alt="The Compendium in the Dyeluxe menu"></p>
 
-Needs Fabric and Fabric API on Minecraft 26.2 or 26.3. Licensed under [GPL-3.0](LICENSE).
+Needs Fabric and Fabric API on Minecraft 26.2 or 26.3. On Linux with 26.2, copying screenshots also needs `wl-copy` (Wayland) or `xclip` (X11). Licensed under [GPL-3.0](LICENSE).

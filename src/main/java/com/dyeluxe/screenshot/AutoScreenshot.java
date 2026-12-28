@@ -127,10 +127,19 @@ public final class AutoScreenshot {
 			byte[] picture = windows ? Bitmap.fromPng(png) : png;
 			Minecraft.getInstance().execute(() -> ImageClipboard.set(windows ? "image/bmp" : "image/png", picture));
 			//?} else {
-			/*ImageClipboard.set(file);
+			/*String problem = ImageClipboard.set(file);
+			if (problem != null) Minecraft.getInstance().execute(() -> announceProblem(problem));
 			*///?}
 		} catch (Exception error) {
 			Dyeluxe.LOGGER.error("[Dyeluxe] Auto screenshot: couldn't copy it to the clipboard", error);
 		}
 	}
+
+	//? if <26.3 {
+	/*private static void announceProblem(String problem) {
+		Dyeluxe.LOGGER.warn("[Dyeluxe] Could not copy the screenshot: {}", problem);
+		ChatText.sendQuiet(ChatText.prefix()
+				.append(Component.literal("Could not copy the screenshot: " + problem).withStyle(ChatFormatting.RED)));
+	}
+	*///?}
 }
