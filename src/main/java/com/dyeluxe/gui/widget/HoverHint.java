@@ -1,4 +1,4 @@
-package com.dyeluxe.gui.options;
+package com.dyeluxe.gui.widget;
 
 import com.dyeluxe.gui.draw.Painter;
 import com.dyeluxe.gui.draw.Palette;
@@ -11,7 +11,7 @@ import net.minecraft.util.FormattedCharSequence;
 
 import java.util.List;
 
-final class OptionHint {
+public final class HoverHint {
 	private static final int TEXT_WIDTH = 200;
 	private static final int TEXT_LINE = 12;
 	private static final int SIDE_PADDING = 9;
@@ -33,18 +33,18 @@ final class OptionHint {
 	private Component text;
 	private double shown;
 
-	OptionHint(Painter draw, Pointer pointer, FrameClock clock) {
+	public HoverHint(Painter draw, Pointer pointer, FrameClock clock) {
 		this.draw = draw;
 		this.pointer = pointer;
 		this.clock = clock;
 	}
 
-	void hide() {
+	public void hide() {
 		shown = 0;
 	}
 
-	void draw(Option hovered) {
-		if (hovered != null) text = hovered.hint();
+	public void draw(Component hovered) {
+		if (hovered != null) text = hovered;
 		double wanted = hovered != null ? 1 : 0;
 		shown += (wanted - shown) * Easing.follow(clock.seconds(), FADE_SPEED);
 		if (text == null || shown < TOO_FAINT) return;

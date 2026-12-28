@@ -9,9 +9,12 @@ import com.dyeluxe.gui.motion.OpeningAnimation;
 import com.dyeluxe.gui.page.MenuPage;
 import com.dyeluxe.gui.page.PageScroll;
 import com.dyeluxe.gui.picker.DropPicker;
+import com.dyeluxe.gui.popup.ConfirmBox;
 import com.dyeluxe.gui.popup.OpenPopup;
 import com.dyeluxe.gui.tab.Tab;
+import com.dyeluxe.gui.widget.HoverHint;
 import com.dyeluxe.gui.widget.SearchField;
+import com.dyeluxe.online.ServerConnection;
 import net.minecraft.network.chat.Component;
 
 import java.util.List;
@@ -19,6 +22,7 @@ import java.util.Map;
 
 public final class OptionTabs {
 	private static final Component SEARCH_HINT = Component.literal("Search options...");
+	private static final String DISCONNECT_QUESTION = "Turn off the Dyeluxe server?\nYou will not see any badges next to names.";
 
 	private final Painter draw;
 	private final Accent accent;
@@ -26,7 +30,7 @@ public final class OptionTabs {
 	private final PageScroll scroll;
 	private final OpenPopup popup = new OpenPopup();
 	private final OptionRows rows;
-	private final OptionHint hint;
+	private final HoverHint hint;
 	private final Map<Tab, MenuPage> pages;
 
 	public OptionTabs(Painter draw, Pointer pointer, FrameClock clock, OpeningAnimation opening,
@@ -36,14 +40,16 @@ public final class OptionTabs {
 		this.opening = opening;
 		this.scroll = scroll;
 		rows = new OptionRows(draw, pointer, clock, accent, popup);
-		hint = new OptionHint(draw, pointer, clock);
+		hint = new HoverHint(draw, pointer, clock);
 		DropPicker dropPicker = new DropPicker(draw, pointer, clock, accent, popup);
+		ConfirmBox disconnect = new ConfirmBox(draw, pointer, clock, popup,
+				DISCONNECT_QUESTION, "Turn off", "Keep it on", () -> ServerConnection.set(false));
 		OptionCatalogue catalogue = new OptionCatalogue(
 				new AnimationDropdown(AnimationChoice.DYES, draw, pointer, accent, popup),
 				new AnimationDropdown(AnimationChoice.SLAYERS, draw, pointer, accent, popup),
 				new AnimationDropdown(AnimationChoice.DUNGEONS, draw, pointer, accent, popup),
 				new AccentDropdown(draw, pointer, accent, popup, accents),
-				dropPicker::open);
+				dropPicker::open, disconnect::ask);
 		pages = Map.of(
 				Tab.EFFECTS, page(Tab.EFFECTS, catalogue.effects(), new OtherModsWarning("Skyblocker, DyeAddons",
 						Settings::understoodEffects, Settings::understandEffects, draw, pointer, clock)),

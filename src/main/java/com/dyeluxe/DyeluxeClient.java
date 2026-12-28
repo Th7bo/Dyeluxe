@@ -14,6 +14,7 @@ import com.dyeluxe.dye.DyeSources;
 import com.dyeluxe.gui.DyeluxeScreen;
 import com.dyeluxe.hypixel.Hypixel;
 import com.dyeluxe.hypixel.PlayerRank;
+import com.dyeluxe.online.ServerConnection;
 import com.dyeluxe.pirate.HeldChat;
 import com.dyeluxe.pirate.PiratePopup;
 import com.dyeluxe.render.BigItem3D;
@@ -36,6 +37,7 @@ public class DyeluxeClient implements ClientModInitializer {
 		DyeLooks.init();
 		Hypixel.init();
 		PlayerRank.init();
+		ServerConnection.init();
 		Auras.init();
 		DyePurchases.init();
 		DyeJingle.init();

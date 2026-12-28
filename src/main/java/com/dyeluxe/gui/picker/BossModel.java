@@ -19,15 +19,13 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.DyedItemColor;
 import net.minecraft.world.level.block.SkullBlock;
 
-record BossModel(LivingEntityRenderState state, Size size) {
-	record Size(double height, double width, double middleAboveFeet) {}
-
-	private static final Size REVENANT_SIZE = new Size(42, 30, 16.5);
-	private static final Size SPIDER_SIZE = new Size(33, 38, 8);
-	private static final Size WOLF_SIZE = new Size(25, 30, 9);
-	private static final Size ENDERMAN_SIZE = new Size(54, 30, 22);
-	private static final Size BLAZE_SIZE = new Size(34, 30, 16);
-	private static final Size VAMPIRE_SIZE = new Size(40, 30, 16);
+record BossModel(LivingEntityRenderState state, ModelSize size) {
+	private static final ModelSize REVENANT_SIZE = new ModelSize(42, 30, 16.5);
+	private static final ModelSize SPIDER_SIZE = new ModelSize(33, 38, 8);
+	private static final ModelSize WOLF_SIZE = new ModelSize(25, 30, 9);
+	private static final ModelSize ENDERMAN_SIZE = new ModelSize(54, 30, 22);
+	private static final ModelSize BLAZE_SIZE = new ModelSize(34, 30, 16);
+	private static final ModelSize VAMPIRE_SIZE = new ModelSize(40, 30, 16);
 	private static final int WHITE_LEATHER = 0xFFFFFF;
 	private static final Identifier SNOWY_WOLF = Identifier.withDefaultNamespace("textures/entity/wolf/wolf_snowy.png");
 

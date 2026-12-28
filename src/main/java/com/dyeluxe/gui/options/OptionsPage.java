@@ -7,6 +7,7 @@ import com.dyeluxe.gui.motion.OpeningAnimation;
 import com.dyeluxe.gui.page.MenuPage;
 import com.dyeluxe.gui.page.PageScroll;
 import com.dyeluxe.gui.tab.Tab;
+import com.dyeluxe.gui.widget.HoverHint;
 import com.dyeluxe.gui.widget.SearchField;
 import net.minecraft.network.chat.Component;
 
@@ -27,14 +28,14 @@ final class OptionsPage implements MenuPage {
 	private final OtherModsWarning warning;
 	private final SearchField search;
 	private final OptionRows rows;
-	private final OptionHint hint;
+	private final HoverHint hint;
 	private final Painter draw;
 	private final OpeningAnimation opening;
 	private final PageScroll scroll;
 
 	private List<OptionGroup> groups = List.of();
 
-	OptionsPage(Tab tab, List<OptionGroup> all, OtherModsWarning warning, SearchField search, OptionRows rows, OptionHint hint,
+	OptionsPage(Tab tab, List<OptionGroup> all, OtherModsWarning warning, SearchField search, OptionRows rows, HoverHint hint,
 			Painter draw, OpeningAnimation opening, PageScroll scroll) {
 		this.tab = tab;
 		options = new OptionSearch(all);
@@ -116,7 +117,7 @@ final class OptionsPage implements MenuPage {
 
 	@Override
 	public void drawOverlay(boolean canHover) {
-		if (canHover) hint.draw(rows.hovered());
+		if (canHover) hint.draw(rows.hovered() == null ? null : rows.hovered().hint());
 		else hint.hide();
 	}
 

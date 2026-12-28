@@ -9,7 +9,6 @@ import net.minecraft.network.Connection;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.scores.PlayerTeam;
 
-import java.lang.ref.WeakReference;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
 import java.util.concurrent.TimeUnit;
@@ -19,7 +18,7 @@ public final class TabListRank {
 	private static final int MILLIS_BETWEEN_TRIES = 500;
 	private static final Executor BEFORE_NEXT_TRY = CompletableFuture.delayedExecutor(MILLIS_BETWEEN_TRIES, TimeUnit.MILLISECONDS);
 
-	private static WeakReference<Object> session = new WeakReference<>(null);
+	private static final FirstJoin SESSION = new FirstJoin();
 
 	private TabListRank() {}
 
@@ -31,14 +30,13 @@ public final class TabListRank {
 	}
 
 	static boolean firstJoin(Object connection) {
-		if (session.get() == connection) return false;
-		session = new WeakReference<>(connection);
+		if (!SESSION.isNew(connection)) return false;
 		PlayerRank.giveBackBorrowed();
 		return Hypixel.here() && !PlayerRank.isChecked();
 	}
 
 	private static void read(Connection connection, int attempt) {
-		if (session.get() != connection || !connection.isConnected()) return;
+		if (!SESSION.is(connection) || !connection.isConnected()) return;
 		if (learned()) return;
 		Minecraft client = Minecraft.getInstance();
 		if (attempt < TRIES) {

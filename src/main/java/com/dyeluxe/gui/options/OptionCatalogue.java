@@ -6,6 +6,7 @@ import com.dyeluxe.dungeon.chest.CaseOpening;
 import com.dyeluxe.dye.DyeLooks;
 import com.dyeluxe.gui.draw.Colours;
 import com.dyeluxe.gui.page.InWorld;
+import com.dyeluxe.online.ServerConnection;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 
@@ -28,16 +29,19 @@ final class OptionCatalogue {
 	private final AnimationDropdown dungeonAnimations;
 	private final AccentDropdown accents;
 	private final Runnable openDropPicker;
+	private final Runnable askToDisconnect;
 	private Component boughtHint;
 	private ChatFormatting boughtPurple;
 
 	OptionCatalogue(AnimationDropdown dyeAnimations, AnimationDropdown slayerAnimations,
-			AnimationDropdown dungeonAnimations, AccentDropdown accents, Runnable openDropPicker) {
+			AnimationDropdown dungeonAnimations, AccentDropdown accents, Runnable openDropPicker,
+			Runnable askToDisconnect) {
 		this.dyeAnimations = dyeAnimations;
 		this.slayerAnimations = slayerAnimations;
 		this.dungeonAnimations = dungeonAnimations;
 		this.accents = accents;
 		this.openDropPicker = openDropPicker;
+		this.askToDisconnect = askToDisconnect;
 	}
 
 	List<OptionGroup> effects() {
@@ -111,7 +115,14 @@ final class OptionCatalogue {
 				new OptionGroup("Menu", OptionGroup.LEFT, new DropdownOption("Accent Colour", () -> ACCENT_HINT, accents)),
 				new OptionGroup("Servers", OptionGroup.RIGHT,
 						new SwitchOption("Work Outside of SkyBlock", "Lets the features work in singleplayer and on other servers too.",
-								Settings::workOutside, Settings::setWorkOutside)));
+								Settings::workOutside, Settings::setWorkOutside),
+						new SwitchOption("Dyeluxe Server", "Downloads the list of who has a badge and shows it next to their name. Sends nothing about you.",
+								Settings::dyeluxeServer, this::setDyeluxeServer)));
+	}
+
+	private void setDyeluxeServer(boolean on) {
+		if (on) ServerConnection.set(true);
+		else askToDisconnect.run();
 	}
 
 	private static void setCaseOpening(boolean on) {

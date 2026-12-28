@@ -39,6 +39,7 @@ public final class Settings {
 	}
 
 	private static final String FILE = "settings.properties";
+	private static final String REMOVED_BADGE = "badge";
 	private static final List<SavedValue<?>> OPTIONS = new ArrayList<>();
 
 	private static final SavedValue<String> ACCENT_DYE = add(new SavedValue<>("accentDye", "", "", text -> text, text -> text));
@@ -64,22 +65,27 @@ public final class Settings {
 	private static final SavedValue<Boolean> AURA_OTHERS = offForNewPlayers("auraOthers");
 	private static final SavedValue<Boolean> AUTO_SCREENSHOT = offForNewPlayers("autoScreenshot");
 	private static final SavedValue<Boolean> WORK_OUTSIDE = off("workOutside");
+	private static final SavedValue<Boolean> DYELUXE_SERVER = on("dyeluxeServer");
 	private static final SavedValue<Boolean> UNDERSTOOD_EFFECTS = off("understoodEffects");
 	private static final SavedValue<Boolean> UNDERSTOOD_SLAYERS = off("understoodSlayers");
 	private static final SavedValue<Boolean> UNDERSTOOD_DUNGEONS = off("understoodDungeons");
 
 	private Settings() {}
 
+	private static SavedValue<Boolean> on(String key) {
+		return onOff(key, true, true);
+	}
+
 	private static SavedValue<Boolean> off(String key) {
-		return onOff(key, false);
+		return onOff(key, false, false);
 	}
 
 	private static SavedValue<Boolean> offForNewPlayers(String key) {
-		return onOff(key, true);
+		return onOff(key, false, true);
 	}
 
-	private static SavedValue<Boolean> onOff(String key, boolean forCurrentPlayers) {
-		return add(new SavedValue<>(key, false, forCurrentPlayers, Boolean::parseBoolean, String::valueOf));
+	private static SavedValue<Boolean> onOff(String key, boolean forNewPlayers, boolean forCurrentPlayers) {
+		return add(new SavedValue<>(key, forNewPlayers, forCurrentPlayers, Boolean::parseBoolean, String::valueOf));
 	}
 
 	private static Set<String> readNames(String saved) {
@@ -157,6 +163,9 @@ public final class Settings {
 	public static boolean workOutside() { return WORK_OUTSIDE.get(); }
 	public static void setWorkOutside(boolean on) { change(WORK_OUTSIDE, on); }
 
+	public static boolean dyeluxeServer() { return DYELUXE_SERVER.get(); }
+	public static void setDyeluxeServer(boolean on) { change(DYELUXE_SERVER, on); }
+
 	public static boolean understoodEffects() { return UNDERSTOOD_EFFECTS.get(); }
 	public static void understandEffects() { change(UNDERSTOOD_EFFECTS, true); }
 
@@ -190,9 +199,12 @@ public final class Settings {
 
 	static boolean read(Properties saved) {
 		for (SavedValue<?> option : OPTIONS) option.readFrom(saved);
-		boolean hasOldLines = !values().keySet().containsAll(saved.keySet());
-		if (hasOldLines) WORK_OUTSIDE.set(false);
-		return hasOldLines;
+		Set<String> oldLines = new TreeSet<>(saved.stringPropertyNames());
+		oldLines.removeAll(values().stringPropertyNames());
+		if (oldLines.isEmpty()) return false;
+		boolean onlyTheBadge = oldLines.equals(Set.of(REMOVED_BADGE));
+		if (!onlyTheBadge) WORK_OUTSIDE.set(false);
+		return true;
 	}
 
 	static Properties values() {
