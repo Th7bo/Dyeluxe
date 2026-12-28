@@ -59,7 +59,11 @@ final class DressedPlayer {
 		avatar.deathTime = 0;
 		avatar.walkAnimationPos = 0;
 		avatar.walkAnimationSpeed = 0;
+		//? if >=26.3 {
 		avatar.swingAnimation = 0;
+		//?} else {
+		/*avatar.attackTime = 0;
+		*///?}
 		avatar.scale = 1;
 	}
 

@@ -18,6 +18,7 @@ import com.dyeluxe.gui.tab.Sidebar;
 import com.dyeluxe.gui.tab.Tab;
 import com.dyeluxe.gui.tab.TabSwitch;
 import com.dyeluxe.gui.widget.SearchField;
+import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -90,13 +91,21 @@ public final class DyeluxeScreen extends Screen {
 	@Override
 	protected void init() {
 		Minecraft client = Minecraft.getInstance();
+		//? if >=26.3 {
 		client.textInputManager().startTextInput(this);
+		//?} else {
+		/*client.textInputManager().startTextInput();
+		*///?}
 		window.fit(width, height, client.getWindow().getGuiScale());
 	}
 
 	@Override
 	public void removed() {
+		//? if >=26.3 {
 		Minecraft.getInstance().textInputManager().stopTextInput(this);
+		//?} else {
+		/*Minecraft.getInstance().textInputManager().stopTextInput();
+		*///?}
 		Auras.stopPreview();
 		super.removed();
 	}
@@ -165,8 +174,8 @@ public final class DyeluxeScreen extends Screen {
 	@Override
 	public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
 		movePointer(event.x(), event.y());
-		boolean known = event.button() == 0 || event.button() == 1;
-		return known && click(event.hasShiftDown()) || super.mouseClicked(event, doubleClick);
+		boolean left = event.button() == InputConstants.MOUSE_BUTTON_LEFT;
+		return left && click(event.hasShiftDown()) || super.mouseClicked(event, doubleClick);
 	}
 
 	private boolean click(boolean select) {

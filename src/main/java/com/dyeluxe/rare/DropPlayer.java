@@ -5,6 +5,7 @@ import com.dyeluxe.config.Settings;
 import com.dyeluxe.pirate.PiratePopup;
 import com.dyeluxe.pirate.subject.WonItems;
 import com.dyeluxe.rare.sound.PopupSound;
+import com.dyeluxe.totem.ItemPop;
 import com.dyeluxe.totem.ItemRow;
 import com.dyeluxe.totem.PopMode;
 import com.dyeluxe.totem.SmallItem;
@@ -75,7 +76,7 @@ public final class DropPlayer {
 
 	private void tick(Minecraft client) {
 		if (!queue.tick()) return;
-		if (client.player == null || client.player.itemActivation().isActive() || PiratePopup.busy()) return;
+		if (client.player == null || ItemPop.now(client).isActive() || PiratePopup.busy()) return;
 		if (mustWait.test(client)) return;
 		boolean spriteGizmo = queue.waiting().stream().allMatch(pop -> pop.drop().usesSpriteGizmo());
 		boolean totemPop = !spriteGizmo && animation.get() != Settings.Animation.PIRATE;

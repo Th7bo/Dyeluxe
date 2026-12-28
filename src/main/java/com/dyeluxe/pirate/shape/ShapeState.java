@@ -31,9 +31,25 @@ record ShapeState(RenderPipeline pipeline, Matrix3x2f pose, ShapeArea area, bool
 		vertices.addVertexWith2DPose(pose, (float) across, (float) down)
 				.setUv((float) (mirrored ? -across : across), (float) down)
 				.setColor(colour)
+				//? if >=26.3 {
 				.setUv3((float) details.first(), (float) details.second())
+				//?} else {
+				/*.setUv1(lowBits(details.first()), highBits(details.first()))
+				.setUv2(lowBits(details.second()), highBits(details.second()))
+				*///?}
 				.setLineWidth((float) details.third());
 	}
+
+	//? if <26.3 {
+	/*// 26.2 has no spare float pair, but UV1 and UV2 each take two shorts: together the 32 bits of one float.
+	private static int lowBits(double value) {
+		return Float.floatToRawIntBits((float) value) & 0xFFFF;
+	}
+
+	private static int highBits(double value) {
+		return Float.floatToRawIntBits((float) value) >>> 16;
+	}
+	*///?}
 
 	@Override
 	public TextureSetup textureSetup() {

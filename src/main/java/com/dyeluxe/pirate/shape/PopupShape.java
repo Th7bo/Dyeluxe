@@ -1,6 +1,7 @@
 package com.dyeluxe.pirate.shape;
 
 import com.dyeluxe.Dyeluxe;
+import com.dyeluxe.render.OptionalPipelines;
 import com.mojang.renderpearl.api.GpuFormat;
 import com.mojang.renderpearl.api.pipeline.BlendFunction;
 import com.mojang.renderpearl.api.pipeline.ColorTargetState;
@@ -39,8 +40,8 @@ public enum PopupShape {
 	PopupShape(ShapeArea area, Gold gold) {
 		this.area = area;
 		String shader = "popup_" + name().toLowerCase(Locale.ROOT);
-		dyePipeline = RenderPipelines.registerOptional(builder(shader).withLocation(Dyeluxe.id("pipeline/" + shader)).build());
-		goldPipeline = gold == Gold.NONE ? dyePipeline : RenderPipelines.registerOptional(builder(shader).withLocation(Dyeluxe.id("pipeline/" + shader + "_gold"))
+		dyePipeline = OptionalPipelines.register(builder(shader).withLocation(Dyeluxe.id("pipeline/" + shader)).build());
+		goldPipeline = gold == Gold.NONE ? dyePipeline : OptionalPipelines.register(builder(shader).withLocation(Dyeluxe.id("pipeline/" + shader + "_gold"))
 				.withShaderDefine("TOKEN_GOLD").build());
 	}
 
@@ -57,7 +58,12 @@ public enum PopupShape {
 				.addAttribute("Position", GpuFormat.RGB32_FLOAT)
 				.addAttribute("UV0", GpuFormat.RG32_FLOAT)
 				.addAttribute("Color", GpuFormat.RGBA8_UNORM)
+				//? if >=26.3 {
 				.addAttribute("UV3", GpuFormat.RG32_FLOAT)
+				//?} else {
+				/*.addAttribute("UV1", GpuFormat.R32_FLOAT)
+				.addAttribute("UV2", GpuFormat.R32_FLOAT)
+				*///?}
 				.addAttribute("LineWidth", GpuFormat.R32_FLOAT)
 				.build();
 	}

@@ -2,6 +2,7 @@ package com.dyeluxe.rare;
 
 import com.dyeluxe.render.Easing;
 import com.dyeluxe.totem.ItemRow;
+import com.dyeluxe.totem.ItemPop;
 import com.dyeluxe.totem.PopMode;
 import com.dyeluxe.totem.TotemCurve;
 import com.dyeluxe.totem.TotemPop;
@@ -29,7 +30,7 @@ final class DropNames {
 		Minecraft client = Minecraft.getInstance();
 		if (!player.namesOnScreen()) return;
 		if (client.player == null || TotemPop.mode() != PopMode.SMALL) return;
-		var activation = client.player.itemActivation();
+		ItemPop activation = ItemPop.now(client);
 		if (!activation.isActive()) return;
 		float progress = TotemCurve.progress(activation.ticks(), delta.getGameTimeDeltaPartialTick(true));
 		int opacity = Math.round(SOLID * visible(progress));

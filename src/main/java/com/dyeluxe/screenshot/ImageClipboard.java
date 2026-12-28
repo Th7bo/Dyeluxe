@@ -1,5 +1,6 @@
 package com.dyeluxe.screenshot;
 
+//? if >=26.3 {
 import com.dyeluxe.Dyeluxe;
 import org.lwjgl.sdl.SDLClipboard;
 import org.lwjgl.sdl.SDLError;
@@ -43,3 +44,49 @@ final class ImageClipboard {
 		});
 	}
 }
+//?} else {
+/*import com.dyeluxe.Dyeluxe;
+import net.minecraft.util.Util;
+
+import java.io.File;
+import java.io.IOException;
+import java.util.List;
+import java.util.concurrent.TimeUnit;
+
+// 26.2 runs on GLFW, which can only copy text, so the system's own tool copies the picture.
+final class ImageClipboard {
+	private static final int LONGEST_SECONDS = 10;
+	private static final String FILE = "DYELUXE_SCREENSHOT";
+	private static final String WINDOWS_SCRIPT = "Add-Type -AssemblyName System.Windows.Forms, System.Drawing; "
+			+ "$picture = [System.Drawing.Image]::FromFile($env:" + FILE + "); "
+			+ "[System.Windows.Forms.Clipboard]::SetImage($picture)";
+	private static final String MAC_SCRIPT = "set the clipboard to (read (POSIX file (system attribute \"" + FILE + "\")) as «class PNGf»)";
+
+	private ImageClipboard() {}
+
+	static void set(File png) throws IOException, InterruptedException {
+		ProcessBuilder builder = new ProcessBuilder(command());
+		builder.environment().put(FILE, png.getPath());
+		builder.redirectInput(png);
+		builder.redirectOutput(ProcessBuilder.Redirect.DISCARD);
+		builder.redirectError(ProcessBuilder.Redirect.DISCARD);
+		Process process = builder.start();
+		if (!process.waitFor(LONGEST_SECONDS, TimeUnit.SECONDS)) {
+			process.destroy();
+			Dyeluxe.LOGGER.warn("[Dyeluxe] Could not copy the screenshot: {} took too long", command().getFirst());
+		} else if (process.exitValue() != 0) {
+			Dyeluxe.LOGGER.warn("[Dyeluxe] Could not copy the screenshot: {} failed with {}", command().getFirst(), process.exitValue());
+		}
+	}
+
+	private static List<String> command() {
+		return switch (Util.getPlatform()) {
+			case WINDOWS -> List.of("powershell.exe", "-NoProfile", "-NonInteractive", "-STA", "-Command", WINDOWS_SCRIPT);
+			case OSX -> List.of("osascript", "-e", MAC_SCRIPT);
+			default -> System.getenv("WAYLAND_DISPLAY") != null
+					? List.of("wl-copy", "--type", "image/png")
+					: List.of("xclip", "-selection", "clipboard", "-t", "image/png");
+		};
+	}
+}
+*///?}

@@ -28,26 +28,33 @@ jobs:
       - name: Build with Gradle
         run: chmod +x gradlew && ./gradlew build
 
-      - name: Upload mod jar
+      - name: Upload 26.2 jar
         uses: actions/upload-artifact@v7
         with:
-          path: build/libs/dyeluxe-*.jar
+          path: versions/26.2/build/libs/dyeluxe-*.jar
+          archive: false
+
+      - name: Upload 26.3 jar
+        uses: actions/upload-artifact@v7
+        with:
+          path: versions/26.3/build/libs/dyeluxe-*.jar
           archive: false
 
       - name: Post build to Discord
-        if: github.event_name == 'push' && github.ref_type == 'branch'
+        if: github.repository == 'laciah/Dyeluxe' && github.event_name == 'push' && github.ref_type == 'branch'
         env:
           DYELUXE_API_KEY: ${{ secrets.DYELUXE_API_KEY }}
           BRANCH: ${{ github.ref_name }}
           MESSAGE: ${{ github.event.head_commit.message }}
         run: |
-          version=$(sed -n 's/^minecraft_version=//p' gradle.properties | tr -d '\r')
-          jar=$(find build/libs -name 'dyeluxe-*.jar' ! -name '*-sources.jar' | head -n 1)
-          curl --silent --show-error --fail-with-body --max-time 60 \
-            https://builds.laceholic.com/v1/builds \
-            --header "dyeluxe-key: $DYELUXE_API_KEY" \
-            --form "file=@$jar" \
-            --form-string "hash=$GITHUB_SHA" \
-            --form-string "version=$version" \
-            --form-string "branch=$BRANCH" \
-            --form-string "message=$MESSAGE"
+          for version in 26.2 26.3; do
+            jar=$(find "versions/$version/build/libs" -name 'dyeluxe-*.jar' ! -name '*-sources.jar' | head -n 1)
+            curl --silent --show-error --fail-with-body --max-time 60 \
+              https://builds.laceholic.com/v1/builds \
+              --header "dyeluxe-key: $DYELUXE_API_KEY" \
+              --form "file=@$jar" \
+              --form-string "hash=$GITHUB_SHA" \
+              --form-string "version=$version" \
+              --form-string "branch=$BRANCH" \
+              --form-string "message=$MESSAGE"
+          done

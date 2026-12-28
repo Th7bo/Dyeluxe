@@ -2,7 +2,7 @@ package com.dyeluxe.dungeon.roll;
 
 import com.dyeluxe.Dyeluxe;
 import com.dyeluxe.dungeon.loot.TileColour;
-import com.mojang.blaze3d.systems.RenderSystem;
+import com.dyeluxe.render.OptionalPipelines;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.renderpearl.api.pipeline.BlendFunction;
 import com.mojang.renderpearl.api.pipeline.ColorTargetState;
@@ -31,7 +31,7 @@ public final class RollPipelines {
 
 	static boolean work() {
 		for (RenderPipeline pipeline : ALL) {
-			if (RenderSystem.getCompiledPipelineNullable(pipeline) == null) return false;
+			if (!OptionalPipelines.works(pipeline)) return false;
 		}
 		return true;
 	}
@@ -79,6 +79,6 @@ public final class RollPipelines {
 	}
 
 	private static RenderPipeline register(RenderPipeline.Builder pipeline) {
-		return RenderPipelines.registerOptional(pipeline.build());
+		return OptionalPipelines.register(pipeline.build());
 	}
 }

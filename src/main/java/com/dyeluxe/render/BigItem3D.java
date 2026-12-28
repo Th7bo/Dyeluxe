@@ -79,9 +79,15 @@ public final class BigItem3D {
 			Minecraft.getInstance().gameRenderer.lighting().setupFor(light);
 			pose.translate(drawing.offsetX(), drawing.offsetY(), 0);
 			pose.scale(drawing.size(), -drawing.size(), -drawing.size());
+			//? if >=26.3 {
 			pose.rotateDegrees(Axis.ZP, drawing.angle().roll());
 			pose.rotateDegrees(Axis.XP, drawing.angle().pitch());
 			pose.rotateDegrees(Axis.YP, drawing.angle().yaw());
+			//?} else {
+			/*pose.mulPose(Axis.ZP.rotationDegrees(drawing.angle().roll()));
+			pose.mulPose(Axis.XP.rotationDegrees(drawing.angle().pitch()));
+			pose.mulPose(Axis.YP.rotationDegrees(drawing.angle().yaw()));
+			*///?}
 			state.item().submit(pose, collector, LightCoordsUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, 0);
 		}
 	}

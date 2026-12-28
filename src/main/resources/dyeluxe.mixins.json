@@ -14,7 +14,7 @@
     "GlyphStitcherMixin",
     "GuiGraphicsExtractorAccessor",
     "GuiMixin",
-    "LocalPlayerMixin",
+    "ItemActivationMixin",
     "ParticleAccessor",
     "ParticleEngineInvoker",
     "PictureInPictureRendererAccessor",
