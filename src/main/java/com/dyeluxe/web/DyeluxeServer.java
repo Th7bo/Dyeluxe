@@ -38,11 +38,19 @@ public final class DyeluxeServer {
 	}
 
 	public static String get(URI address, Duration longestWait) throws IOException, InterruptedException {
+		return ask(address, HttpResponse.BodyHandlers.ofString(), longestWait);
+	}
+
+	public static byte[] getBytes(URI address, Duration longestWait) throws IOException, InterruptedException {
+		return ask(address, HttpResponse.BodyHandlers.ofByteArray(), longestWait);
+	}
+
+	private static <Body> Body ask(URI address, HttpResponse.BodyHandler<Body> reader, Duration longestWait)
+			throws IOException, InterruptedException {
 		if (!connected) throw new IOException("the Dyeluxe server is turned off");
 		HttpRequest request = HttpRequest.newBuilder(address).header("User-Agent", SENDER).GET().build();
-		HttpResponse.BodyHandler<String> limited = HttpResponse.BodyHandlers.limiting(
-				HttpResponse.BodyHandlers.ofString(), BIGGEST_ANSWER);
-		HttpResponse<String> response = waitFor(HTTP.sendAsync(request, limited), longestWait);
+		HttpResponse.BodyHandler<Body> limited = HttpResponse.BodyHandlers.limiting(reader, BIGGEST_ANSWER);
+		HttpResponse<Body> response = waitFor(HTTP.sendAsync(request, limited), longestWait);
 		if (response.statusCode() != HTTP_OK) throw new IOException("server answered HTTP " + response.statusCode());
 		return response.body();
 	}

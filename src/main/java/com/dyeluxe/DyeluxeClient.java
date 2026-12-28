@@ -1,6 +1,7 @@
 package com.dyeluxe;
 
 import com.dyeluxe.aura.Auras;
+import com.dyeluxe.badge.NameBadges;
 import com.dyeluxe.command.DyeluxeCommand;
 import com.dyeluxe.config.OldFiles;
 import com.dyeluxe.config.Settings;
@@ -38,6 +39,7 @@ public class DyeluxeClient implements ClientModInitializer {
 		Hypixel.init();
 		PlayerRank.init();
 		ServerConnection.init();
+		NameBadges.init();
 		Auras.init();
 		DyePurchases.init();
 		DyeJingle.init();

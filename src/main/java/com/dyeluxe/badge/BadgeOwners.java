@@ -1,21 +1,25 @@
 package com.dyeluxe.badge;
 
 import com.dyeluxe.Dyeluxe;
+import com.dyeluxe.badge.upload.UploadedBadges;
 import com.dyeluxe.web.DyeluxeServer;
 
 import java.io.IOException;
 import java.net.URI;
 import java.time.Duration;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.Semaphore;
 import java.util.concurrent.TimeUnit;
 
 public final class BadgeOwners {
 	private static final Duration BETWEEN_DOWNLOADS = Duration.ofMinutes(5);
+	private static final String PICTURE_LIST = "pictures";
 	private static final Semaphore WAKE_UP = new Semaphore(0);
 
 	private static volatile Map<UUID, Badge> owners = Map.of();
+	private static Map<String, Badge> uploaded = Map.of();
 	private static int connection;
 	private static boolean lastOneFailed;
 
@@ -57,14 +61,25 @@ public final class BadgeOwners {
 		if (!DyeluxeServer.connected()) return true;
 		int startedOn = currentConnection();
 		try {
-			keep(BadgeListReader.read(DyeluxeServer.get(address, longestWait)), startedOn);
+			String list = DyeluxeServer.get(address, longestWait);
+			keep(BadgeListReader.read(list, uploaded), startedOn);
 			lastOneFailed = false;
+			updateUploaded(address.resolve(PICTURE_LIST), BadgeListReader.uploadedNames(list), longestWait);
+			keep(BadgeListReader.read(list, uploaded), startedOn);
 			return true;
 		} catch (IOException | RuntimeException error) {
 			if (!DyeluxeServer.connected()) return true;
 			if (!lastOneFailed) Dyeluxe.LOGGER.warn("[Dyeluxe] Could not reach the badge list, trying again every minute: {}", error.getMessage());
 			lastOneFailed = true;
 			return false;
+		}
+	}
+
+	private static void updateUploaded(URI pictureList, Set<String> names, Duration longestWait) throws InterruptedException {
+		try {
+			uploaded = names.isEmpty() ? Map.of() : UploadedBadges.download(pictureList, names, longestWait);
+		} catch (IOException error) {
+			if (DyeluxeServer.connected()) Dyeluxe.LOGGER.warn("[Dyeluxe] Could not get the badge pictures: {}", error.getMessage());
 		}
 	}
 

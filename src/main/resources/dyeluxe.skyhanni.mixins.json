@@ -1,0 +1,11 @@
+{
+  "required": false,
+  "package": "com.dyeluxe.mixin.skyhanni",
+  "compatibilityLevel": "JAVA_25",
+  "client": [
+    "CompactTabLineMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}

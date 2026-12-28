@@ -8,20 +8,31 @@ import com.google.gson.JsonPrimitive;
 
 import java.io.IOException;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 final class BadgeListReader {
 	private BadgeListReader() {}
 
-	static Map<UUID, Badge> read(String json) throws IOException {
+	static Map<UUID, Badge> read(String json, Map<String, Badge> uploaded) throws IOException {
 		Map<UUID, Badge> owners = new HashMap<>();
 		for (Map.Entry<String, JsonElement> entry : object(json).entrySet()) {
 			UUID player = playerOf(entry.getKey());
-			Badge badge = badgeOf(entry.getValue());
+			Badge badge = badgeOf(entry.getValue(), uploaded);
 			if (player != null && badge != null) owners.put(player, badge);
 		}
 		return Map.copyOf(owners);
+	}
+
+	static Set<String> uploadedNames(String json) throws IOException {
+		Set<String> names = new HashSet<>();
+		for (JsonElement value : object(json).asMap().values()) {
+			String name = textOf(value);
+			if (!name.isEmpty() && PictureBadge.byId(name) == null) names.add(name);
+		}
+		return names;
 	}
 
 	private static JsonObject object(String json) throws IOException {
@@ -42,9 +53,11 @@ final class BadgeListReader {
 		}
 	}
 
-	private static Badge badgeOf(JsonElement value) {
+	private static Badge badgeOf(JsonElement value, Map<String, Badge> uploaded) {
 		if (value.isJsonObject()) return textBadge(value.getAsJsonObject());
-		return PictureBadge.byId(textOf(value));
+		String name = textOf(value);
+		Badge builtIn = PictureBadge.byId(name);
+		return builtIn == null ? uploaded.get(name) : builtIn;
 	}
 
 	private static Badge textBadge(JsonObject badge) {

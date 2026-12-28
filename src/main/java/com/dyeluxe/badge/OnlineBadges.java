@@ -6,6 +6,7 @@ import net.minecraft.client.multiplayer.PlayerInfo;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Predicate;
 
 final class OnlineBadges {
 	record Wearer(String name, Badge badge) {}
@@ -19,18 +20,18 @@ final class OnlineBadges {
 		long now = System.nanoTime();
 		if (lookedAt == 0 || now - lookedAt >= NANOS_PER_TICK) {
 			lookedAt = now;
-			wearers = look();
+			wearers = look(Badge::isReady);
 		}
 		return wearers;
 	}
 
-	private static List<Wearer> look() {
+	static List<Wearer> look(Predicate<Badge> wanted) {
 		ClientPacketListener connection = Minecraft.getInstance().getConnection();
 		if (connection == null) return List.of();
 		List<Wearer> found = new ArrayList<>();
 		for (PlayerInfo online : connection.getOnlinePlayers()) {
 			Badge badge = BadgeOwners.badgeOf(online.getProfile().id());
-			if (badge != null) found.add(new Wearer(online.getProfile().name(), badge));
+			if (badge != null && wanted.test(badge)) found.add(new Wearer(online.getProfile().name(), badge));
 		}
 		return found;
 	}

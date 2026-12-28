@@ -21,7 +21,8 @@
     ]
   },
   "mixins": [
-    "dyeluxe.mixins.json"
+    "dyeluxe.mixins.json",
+    "dyeluxe.skyhanni.mixins.json"
   ],
   "custom": {
     "modmenu": {
